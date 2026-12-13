@@ -283,6 +283,44 @@ end $$;
 select tests.fails($$insert into public.messages (conversation_id, body) values (current_setting('tests.conv2')::uuid, 'one too many')$$, 'sending is limited to 30 messages a minute');
 reset role;
 
+------------------------------------------------------------------ library discussion comments
+select tests.login(:'bob');
+set role authenticated;
+insert into public.library_comments (library_id, display_name, body) values ('lib-1', 'alice@example.com', 'Great reading room');
+reset role;
+select tests.ok((select display_name from public.library_comments where user_id = :'bob') = 'Bob',
+  'a comment always carries the author''s own display name, whatever the browser sends');
+select tests.login(:'alice');
+set role authenticated;
+insert into public.library_comments (library_id, display_name, body) values ('lib-1', 'Alice', 'Quiet on Sundays');
+select tests.fails($$insert into public.library_comments (library_id, display_name, body, user_id) values ('lib-1', 'Bob', 'spoof', '00000000-0000-0000-0000-00000000000b')$$,
+  'you can''t post a comment as someone else');
+select tests.ok(tests.affected($$delete from public.library_comments where user_id = '00000000-0000-0000-0000-00000000000b'$$) = 0,
+  'you can''t delete someone else''s comment');
+select tests.fails($$update public.library_comments set body = 'edited' where library_id = 'lib-1'$$, 'comments can''t be edited');
+reset role;
+select tests.login(:'eve');
+set role authenticated;
+select tests.fails($$insert into public.library_comments (library_id, display_name, body) values ('lib-1', 'Eve', 'hi')$$,
+  'you need a display name to comment');
+reset role;
+select tests.login(:'dave');
+set role authenticated;
+select tests.fails($$insert into public.library_comments (library_id, display_name, body) values ('lib-1', 'Dave', 'hi')$$,
+  'a disabled member can''t comment');
+reset role;
+select tests.login(null);
+set role anon;
+select tests.ok((select count(*) from public.library_comments where library_id = 'lib-1') = 2, 'anyone can read library comments');
+select tests.fails($$insert into public.library_comments (library_id, display_name, body) values ('lib-1', 'Anon', 'hi')$$,
+  'signed-out visitors can''t comment');
+reset role;
+select tests.login(:'carol');
+set role authenticated;
+select tests.ok(tests.affected($$delete from public.library_comments where user_id = '00000000-0000-0000-0000-00000000000b'$$) = 1,
+  'an admin can remove any comment');
+reset role;
+
 ------------------------------------------------------------------ deleting an account
 select tests.login(:'alice');
 set role authenticated;
@@ -293,6 +331,7 @@ select tests.ok(not exists (select 1 from public.records where user_id = :'alice
 select tests.ok(not exists (select 1 from public.reading_lists where owner_id = :'alice'), 'deleting your account removes your lists');
 select tests.ok(not exists (select 1 from public.messages where sender_id = :'alice'), 'deleting your account removes your messages');
 select tests.ok(not exists (select 1 from public.profiles where id = :'alice'), 'deleting your account removes your profile');
+select tests.ok(not exists (select 1 from public.library_comments where user_id = :'alice'), 'deleting your account removes your library comments');
 select tests.ok(exists (select 1 from public.records where user_id = :'bob'), 'other people''s data stays');
 
 ------------------------------------------------------------------ nothing left open by default

@@ -231,6 +231,27 @@ async function onSession(session: Session | null): Promise<void> {
   await checkOwnership(user.id);
 }
 
+/**
+ * Turns on the comments on library pages, using the same accounts. Comments are signed with the
+ * reader's display name (the database sets it, whatever the browser sends).
+ */
+async function connectLibraryDiscussion(sb: Awaited<ReturnType<typeof getSupabase>>): Promise<void> {
+  try {
+    const [{ registerDiscussionBackend }, { createSupabaseDiscussionBackend }] = await Promise.all([
+      import('@/features/libraries/discussion/backend'),
+      import('@/features/libraries/discussion/supabase-backend'),
+    ]);
+    registerDiscussionBackend(
+      createSupabaseDiscussionBackend(sb as unknown as Parameters<typeof createSupabaseDiscussionBackend>[0], {
+        signInHref: '#/account',
+        displayName: () => useSession.getState().profile?.displayName,
+      }),
+    );
+  } catch {
+    // The library pages then say discussion is off; nothing else depends on it.
+  }
+}
+
 /** Called once at start-up. Does nothing when the site has no online mode. */
 export async function startOnline(): Promise<void> {
   if (started) return;
@@ -242,6 +263,7 @@ export async function startOnline(): Promise<void> {
   useSession.setState({ phase: 'loading' });
   try {
     const sb = await getSupabase();
+    void connectLibraryDiscussion(sb);
     sb.auth.onAuthStateChange((_event, session) => {
       // Supabase asks that its client isn't called from inside this callback.
       setTimeout(() => void onSession(session), 0);

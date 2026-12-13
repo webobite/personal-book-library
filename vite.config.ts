@@ -34,7 +34,8 @@ function contentSecurityPolicy(supabaseUrl: string | undefined): Plugin {
           (m) => `'sha256-${createHash('sha256').update(m[1] ?? '').digest('base64')}'`,
         );
         const supabase = originOf(supabaseUrl);
-        const connect = ["'self'", ...CONNECT_HOSTS, ...(supabase ? [supabase] : [])];
+        // wss: for Supabase Realtime, which keeps library discussions live.
+        const connect = ["'self'", ...CONNECT_HOSTS, ...(supabase ? [supabase, supabase.replace(/^http/, 'ws')] : [])];
         const policy = [
           "default-src 'self'",
           `script-src 'self' ${hashes.join(' ')}`,

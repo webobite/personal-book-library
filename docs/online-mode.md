@@ -24,7 +24,9 @@ These steps are for the site owner. Everything here uses Supabase's free plan.
 1. In the project, open **SQL Editor**, start a new query, paste the whole of
    [`supabase/migrations/20261214000000_online_mode.sql`](../supabase/migrations/20261214000000_online_mode.sql), and run it.
    It creates every table, the security rules, and the private `covers` storage bucket.
-2. It should finish with "Success. No rows returned". Run it only once.
+2. Do the same, in order, for `20261214000100_library_comments.sql` and `20261214000200_library_comments_accounts.sql`
+   (comments on the Bengaluru library pages).
+3. Each should finish with "Success. No rows returned". Run each only once.
 
 ### 3. Set up sign-in
 
@@ -89,6 +91,7 @@ Copy `.env.example` to `.env.local`, fill in the two values, and run `npm run de
 | Recommendation lists | `reading_lists`, `reading_list_items` | Only the owner, until shared. A shared list's link shows its books, notes and the owner's display name |
 | Community recommendations | `community_posts` | Signed-in readers |
 | Messages | `conversations`, `messages` | Only the two people in the conversation |
+| Library page comments | `library_comments` | Everyone, including visitors who aren't signed in. Signed with the author's display name |
 
 Shared things (lists, recommendations, messages) carry a copy of the book's title, authors, ISBN and web cover link,
 never notes, progress or uploaded covers.
@@ -97,7 +100,10 @@ never notes, progress or uploaded covers.
 
 - **Row-level security on every table**, forced, written against `auth.uid()`. Writes are limited further by column
   grants, so nobody can change their own `role` or `disabled` flag, or someone else's anything.
-- **Public visitors** (not signed in) can call exactly one thing: open a shared list by its 32-character random code.
+- **Public visitors** (not signed in) can do exactly two things: open a shared list by its 32-character random code, and
+  read the comments on library pages.
+- **Names can't be faked.** Comments, recommendations and messages show the author's display name as stored in their
+  profile; the database ignores any name the browser sends.
 - **Functions** that read across accounts (feed, members, stats, conversations) run with fixed `search_path` and return
   only display names and statuses. Last-seen times are shown only to admins.
 - **Limits in the database:** sizes of every text field, 20,000 books per account, 200 lists, 500 books per list,
