@@ -20,6 +20,7 @@ Every value in the data file comes from a named source. Nothing is guessed or fi
 | `scripts/libraries/lib.mjs` | Pure helpers: OpenStreetMap parsing, merging, missing-field notes. Tested in `tests/libraries.test.ts`. |
 | `scripts/libraries/build-libraries.mjs` | Builds the data file. |
 | `.github/workflows/refresh-library-data.yml` | Runs the build with OpenStreetMap from GitHub Actions. |
+| `src/data/library-refresh.ts` | The in-app refresh: asks Overpass from the browser and keeps the answer in `localStorage`. |
 
 ## Refreshing from OpenStreetMap
 
@@ -29,6 +30,7 @@ A curated library is merged with an OpenStreetMap one only when exactly one Open
 
 To run it:
 
+- **In the app:** on the Bengaluru Libraries page, press **Refresh from OpenStreetMap**. The browser asks Overpass directly, merges the answer with the shipped list using the same helpers (`applyOsmElements` in `lib.mjs`), and keeps the raw answer in this browser (`bengaluru-libraries:osm-cache:v1`) so it survives a reload. Each refresh replaces the previous one. **Remove refreshed data** goes back to the shared list. This updates only the browser that pressed it; the shared file on the site changes only through the workflow below. If the shared file later has newer OpenStreetMap data, the app uses that instead of the older copy in the browser.
 - **On GitHub:** Actions → **Refresh library data** → **Run workflow**. It commits the new file if anything changed and then starts CI, which tests and deploys it.
 - **Locally:** `node scripts/libraries/build-libraries.mjs` (needs internet). `--no-osm` rebuilds from `curated.json` alone, and refuses to run once OpenStreetMap data is in the file, so it can't drop it by accident.
 

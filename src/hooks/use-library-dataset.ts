@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { loadLibraryDataset } from '@/data/libraries';
+import { loadLibraryDataset, subscribeLibraryDataset } from '@/data/libraries';
 import type { LibraryDataset } from '@/domain/libraries';
 
 export type DatasetState =
@@ -9,6 +9,8 @@ export type DatasetState =
 
 export function useLibraryDataset(): DatasetState {
   const [state, setState] = useState<DatasetState>({ status: 'loading' });
+  const [version, setVersion] = useState(0);
+  useEffect(() => subscribeLibraryDataset(() => setVersion((v) => v + 1)), []);
   useEffect(() => {
     let alive = true;
     loadLibraryDataset().then(
@@ -18,6 +20,6 @@ export function useLibraryDataset(): DatasetState {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [version]);
   return state;
 }

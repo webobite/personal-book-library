@@ -193,3 +193,48 @@ export function buildDataset({ curated, osmElements, generatedAt, osmStatus }) {
     libraries,
   };
 }
+
+/**
+ * Removes everything an earlier OpenStreetMap merge added, so fresh OSM data can be merged
+ * again without stale values. Returns null for libraries that came only from OpenStreetMap.
+ */
+export function stripOsm(lib) {
+  if (lib.id.startsWith('osm-')) return null;
+  const next = { ...lib, osm: null, fieldSources: {} };
+  for (const [field, source] of Object.entries(lib.fieldSources ?? {})) {
+    if (source === 'osm') next[field] = null;
+    else next.fieldSources[field] = source;
+  }
+  next.sources = lib.sources.filter((s) => s.id !== 'osm');
+  delete next.missing;
+  return next;
+}
+
+/**
+ * Merges a fresh OpenStreetMap answer into an already-built data set (used by the app's
+ * refresh button). Same rules as the build script: real values only, notes for every gap.
+ */
+export function applyOsmElements(dataset, osmElements, { queriedAt, fetchedIn }) {
+  const base = dataset.libraries.map(stripOsm).filter(Boolean);
+  const osmRecords = osmElements.map(fromOsmElement).filter(Boolean);
+  const seen = new Set();
+  const libraries = mergeLibraries(base, osmRecords)
+    .map((l) => {
+      let id = l.id;
+      if (seen.has(id)) id = `${id}-${slug(l.name)}`;
+      seen.add(id);
+      return withMissingNotes({ ...l, id });
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return {
+    ...dataset,
+    osm: {
+      included: true,
+      queriedAt,
+      elements: osmElements.length,
+      fetchedIn,
+      note: `${osmRecords.length} libraries with a name and location came from OpenStreetMap on ${queriedAt.slice(0, 10)}.`,
+    },
+    libraries,
+  };
+}

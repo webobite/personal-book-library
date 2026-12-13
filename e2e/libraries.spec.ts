@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 // Map tiles come from openstreetmap.org; the tests check our page, not the tiles.
 test.beforeEach(async ({ page }) => {
   await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
+  // Never reach the live OpenStreetMap search from tests; tests that need it answer it themselves.
+  await page.route('https://overpass-api.de/**', (route) => route.abort());
 });
 
 test('opens the library map from the navigation', async ({ page }) => {
@@ -72,4 +74,54 @@ test('keeps personal notes after a reload', async ({ page }) => {
 test('shows a not-found state for an unknown library', async ({ page }) => {
   await page.goto('/#/libraries/no-such-library');
   await expect(page.getByText('Library not found')).toBeVisible();
+});
+
+test('refreshes from OpenStreetMap in the app and keeps it after a reload', async ({ page }) => {
+  // A small, fixed OpenStreetMap answer so the test doesn't depend on the live service.
+  await page.route('https://overpass-api.de/api/interpreter', (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      contentType: 'application/json',
+      json: {
+        elements: [
+          { type: 'way', id: 9001, center: { lat: 12.93, lon: 77.62 }, tags: { amenity: 'library', name: 'Test Reading Room' } },
+          { type: 'node', id: 9002, lat: 12.95, lon: 77.6, tags: { amenity: 'library' } },
+        ],
+      },
+    }),
+  );
+  await page.goto('/#/libraries');
+  const total = page.getByText(/Showing \d+ of (\d+) libraries/);
+  await expect(total).toBeVisible();
+  const before = Number((await total.textContent())?.match(/of (\d+) libraries/)?.[1]);
+
+  await page.getByRole('button', { name: 'Refresh from OpenStreetMap' }).click();
+  await expect(page.getByText(`Showing ${before + 1} of ${before + 1} libraries`)).toBeVisible();
+  await expect(page.getByRole('link', { name: /Test Reading Room/ })).toBeVisible();
+  await expect(page.getByText(/fetched from OpenStreetMap in this browser/)).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('link', { name: /Test Reading Room/ })).toBeVisible();
+
+  await page.getByRole('link', { name: /Test Reading Room/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Test Reading Room' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /OpenStreetMap contributors/ })).toHaveAttribute(
+    'href',
+    'https://www.openstreetmap.org/way/9001',
+  );
+  await page.goBack();
+
+  await page.getByRole('button', { name: 'Remove refreshed data' }).click();
+  await expect(page.getByText(`Showing ${before} of ${before} libraries`)).toBeVisible();
+  await expect(page.getByRole('link', { name: /Test Reading Room/ })).toHaveCount(0);
+});
+
+test('shows a readable message when OpenStreetMap is busy', async ({ page }) => {
+  await page.route('https://overpass-api.de/api/interpreter', (route) =>
+    route.fulfill({ status: 429, headers: { 'Access-Control-Allow-Origin': '*' }, body: 'busy' }),
+  );
+  await page.goto('/#/libraries');
+  await page.getByRole('button', { name: 'Refresh from OpenStreetMap' }).click();
+  await expect(page.getByText(/OpenStreetMap's server is busy/)).toBeVisible();
 });

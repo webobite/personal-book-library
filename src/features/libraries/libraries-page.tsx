@@ -1,6 +1,7 @@
-import { MapPin, MapPinOff, Search, SearchX } from 'lucide-react';
+import { MapPin, MapPinOff, RefreshCw, Search, SearchX } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/states';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +18,7 @@ import {
   type LibraryDataset,
   type TypeFilter,
 } from '@/domain/libraries';
+import { clearRefreshedLibraries, refreshLibrariesFromOsm } from '@/data/libraries';
 import { useLibraryDataset } from '@/hooks/use-library-dataset';
 import { LibraryMap } from './library-map';
 
@@ -62,7 +64,7 @@ function AboutData({ data }: { data: LibraryDataset }) {
       <p className="mt-2 text-muted-foreground">
         {data.osm.included
           ? `OpenStreetMap: ${data.osm.note}`
-          : 'OpenStreetMap libraries are not in this build yet. Running the "Refresh library data" workflow adds them.'}
+          : 'OpenStreetMap libraries are not in the shared list yet. Use "Refresh from OpenStreetMap" above to add them in this browser.'}
       </p>
       <ul className="mt-3 list-disc space-y-1 pl-5">
         {data.sources.map((s) => (
@@ -78,6 +80,61 @@ function AboutData({ data }: { data: LibraryDataset }) {
           {a}
         </p>
       ))}
+    </section>
+  );
+}
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+function RefreshPanel({ data }: { data: LibraryDataset }) {
+  const [busy, setBusy] = useState(false);
+  const fetchedHere = data.osm.included && data.osm['fetchedIn'] === 'browser' && typeof data.osm.queriedAt === 'string';
+
+  async function refresh() {
+    setBusy(true);
+    try {
+      const r = await refreshLibrariesFromOsm();
+      toast.success(`Found ${r.fromOsm} libraries on OpenStreetMap. The list now has ${r.after} libraries.`);
+      if (!r.saved) toast.warning("This browser couldn't keep the new list, so it will reset when you reload.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'The refresh did not work. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section
+      aria-labelledby="refresh-heading"
+      className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm"
+    >
+      <div className="min-w-0 flex-1">
+        <h2 id="refresh-heading" className="font-medium">
+          Update from OpenStreetMap
+        </h2>
+        <p className="text-muted-foreground" aria-live="polite">
+          {busy
+            ? 'Searching OpenStreetMap for every library around Bengaluru. This can take up to a minute.'
+            : fetchedHere
+              ? `Includes libraries fetched from OpenStreetMap in this browser on ${formatDate(data.osm.queriedAt as string)}. Other visitors see the shared list until it is updated on the site.`
+              : data.osm.included
+                ? `OpenStreetMap libraries were added to the shared list on ${formatDate(String(data.osm.queriedAt))}. Refresh to get the latest.`
+                : 'Pull every library mapped on OpenStreetMap around Bengaluru into this list. Only real entries are added; gaps stay marked.'}
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {fetchedHere && !busy && (
+          <Button variant="ghost" size="sm" onClick={() => clearRefreshedLibraries()}>
+            Remove refreshed data
+          </Button>
+        )}
+        <Button size="sm" onClick={() => void refresh()} disabled={busy}>
+          <RefreshCw aria-hidden className={busy ? 'animate-spin' : undefined} />
+          {busy ? 'Refreshing…' : 'Refresh from OpenStreetMap'}
+        </Button>
+      </div>
     </section>
   );
 }
@@ -127,6 +184,7 @@ export function LibrariesPage() {
   return (
     <>
       {header}
+      <RefreshPanel data={state.data} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="relative min-w-48 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />

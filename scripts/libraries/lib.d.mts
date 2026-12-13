@@ -45,3 +45,12 @@ export function buildDataset(input: {
   generatedAt: string;
   osmStatus: { included: boolean; note: string; [k: string]: unknown };
 }): { libraries: Array<LibraryRecord & { missing: { field: string; label: string; note: string }[] }>; [k: string]: unknown };
+export function stripOsm(lib: LibraryRecord): LibraryRecord | null;
+export function applyOsmElements<D extends { libraries: LibraryRecord[] }>(
+  dataset: D,
+  osmElements: OsmElement[],
+  options: { queriedAt: string; fetchedIn: 'browser' | 'build' },
+): D & {
+  osm: { included: true; queriedAt: string; elements: number; fetchedIn: 'browser' | 'build'; note: string };
+  libraries: Array<LibraryRecord & { missing: { field: string; label: string; note: string }[] }>;
+};
