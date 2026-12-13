@@ -1,4 +1,4 @@
-import { Clock, LocateFixed, MapPin, MapPinOff, RefreshCw, Search, SearchX } from 'lucide-react';
+import { Check, Clock, Heart, LocateFixed, MapPin, MapPinOff, RefreshCw, Search, SearchX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -19,6 +19,7 @@ import {
   type TypeFilter,
 } from '@/domain/libraries';
 import { clearRefreshedLibraries, refreshLibrariesFromOsm } from '@/data/libraries';
+import { matchesMarkFilter, useLibraryMarks, type LibraryMark, type MarkFilter } from '@/data/library-marks';
 import { distanceKm, formatDistance, openState, type OpenState } from '@/domain/opening-hours';
 import { useLibraryDataset } from '@/hooks/use-library-dataset';
 import { LibraryMap } from './library-map';
@@ -37,7 +38,17 @@ function OpenBadge({ state }: { state: OpenState }) {
   return null;
 }
 
-function LibraryRow({ lib, open, distance }: { lib: Library; open: OpenState; distance: number | null }) {
+function LibraryRow({
+  lib,
+  open,
+  distance,
+  mark,
+}: {
+  lib: Library;
+  open: OpenState;
+  distance: number | null;
+  mark: LibraryMark | undefined;
+}) {
   return (
     <li>
       <Link
@@ -45,7 +56,11 @@ function LibraryRow({ lib, open, distance }: { lib: Library; open: OpenState; di
         className="flex items-start justify-between gap-3 rounded-lg border bg-card px-4 py-3 transition-colors hover:bg-accent"
       >
         <span className="min-w-0">
-          <span className="block font-medium">{lib.name}</span>
+          <span className="flex items-center gap-1.5 font-medium">
+            {lib.name}
+            {mark?.favourite && <Heart className="size-3.5 fill-current text-rose-600" aria-label="Favourite" role="img" />}
+            {mark?.visitedOn && <Check className="size-3.5 text-emerald-700" aria-label="Visited" role="img" />}
+          </span>
           <span className="block text-sm text-muted-foreground">
             {[
               distance !== null ? formatDistance(distance) : null,
@@ -202,16 +217,19 @@ export function LibrariesPage() {
   const [openNow, setOpenNow] = useState(false);
   const [place, setPlace] = useState<Place | null>(null);
   const [locating, setLocating] = useState(false);
+  const [markFilter, setMarkFilter] = useState<MarkFilter>('all');
+  const marks = useLibraryMarks();
   const now = useNow();
 
   const all = state.status === 'ready' ? state.data.libraries : undefined;
   const openStates = useMemo(() => new Map((all ?? []).map((l) => [l.id, openState(l.openingHours, now)])), [all, now]);
   const matching = useMemo(() => (all ? filterLibraries(all, { search, type, area }) : []), [all, search, type, area]);
+  const marked = useMemo(() => matching.filter((l) => matchesMarkFilter(marks[l.id], markFilter)), [matching, marks, markFilter]);
   const visible = useMemo(
-    () => (openNow ? matching.filter((l) => openStates.get(l.id)?.status === 'open') : matching),
-    [matching, openNow, openStates],
+    () => (openNow ? marked.filter((l) => openStates.get(l.id)?.status === 'open') : marked),
+    [marked, openNow, openStates],
   );
-  const hoursUnknown = openNow ? matching.filter((l) => openStates.get(l.id)?.status === 'unknown').length : 0;
+  const hoursUnknown = openNow ? marked.filter((l) => openStates.get(l.id)?.status === 'unknown').length : 0;
 
   async function toggleNearMe() {
     if (place) {
@@ -263,7 +281,13 @@ export function LibrariesPage() {
   if (place) onMap.sort((a, b) => distanceKm(place, a) - distanceKm(place, b));
   const offMap = visible.filter((l) => !hasLocation(l));
   const row = (lib: Library) => (
-    <LibraryRow key={lib.id} lib={lib} open={openStates.get(lib.id) ?? openState(null)} distance={distanceTo(lib)} />
+    <LibraryRow
+      key={lib.id}
+      lib={lib}
+      open={openStates.get(lib.id) ?? openState(null)}
+      distance={distanceTo(lib)}
+      mark={marks[lib.id]}
+    />
   );
 
   return (
@@ -303,6 +327,17 @@ export function LibrariesPage() {
             </option>
           ))}
           {types.hasUnknown && <option value="unknown">Type not given</option>}
+        </NativeSelect>
+        <NativeSelect
+          aria-label="My libraries"
+          value={markFilter}
+          onChange={(e) => setMarkFilter(e.target.value as MarkFilter)}
+          className="w-auto min-w-40"
+        >
+          <option value="all">All libraries</option>
+          <option value="favourites">My favourites</option>
+          <option value="visited">Visited</option>
+          <option value="not-visited">Not visited yet</option>
         </NativeSelect>
         <Button variant={openNow ? 'default' : 'outline'} aria-pressed={openNow} onClick={() => setOpenNow((v) => !v)}>
           <Clock aria-hidden /> Open now
@@ -346,6 +381,7 @@ export function LibrariesPage() {
                 setType('all');
                 setArea('');
                 setOpenNow(false);
+                setMarkFilter('all');
               }}
             >
               Clear filters

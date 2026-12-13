@@ -1,4 +1,4 @@
-import { ArrowLeft, Info, LibraryBig } from 'lucide-react';
+import { ArrowLeft, Check, ExternalLink, Heart, Info, LibraryBig, PencilLine } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { readLibraryNotes, saveLibraryNotes } from '@/data/libraries';
+import { setFavourite, setVisited, useLibraryMarks } from '@/data/library-marks';
+import { correctionIssueUrl } from '@/domain/library-correction';
 import { hasLocation, LIBRARY_TYPE_LABELS, type Library } from '@/domain/libraries';
 import { openState } from '@/domain/opening-hours';
 import { useLibraryDataset } from '@/hooks/use-library-dataset';
@@ -36,6 +38,55 @@ function HoursValue({ hours }: { hours: string | null }) {
             : "The app can't tell if it's open now, because these hours are written as free text."}
       </span>
     </>
+  );
+}
+
+function MarkButtons({ libraryId }: { libraryId: string }) {
+  const marks = useLibraryMarks();
+  const mark = marks[libraryId];
+  const visitedOn = mark?.visitedOn;
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      <Button
+        size="sm"
+        variant={mark?.favourite ? 'default' : 'outline'}
+        aria-pressed={mark?.favourite === true}
+        onClick={() => setFavourite(libraryId, !mark?.favourite)}
+      >
+        <Heart aria-hidden className={mark?.favourite ? 'fill-current' : undefined} /> Favourite
+      </Button>
+      <Button
+        size="sm"
+        variant={visitedOn ? 'default' : 'outline'}
+        aria-pressed={visitedOn !== undefined}
+        onClick={() => setVisited(libraryId, !visitedOn)}
+      >
+        <Check aria-hidden /> Visited
+      </Button>
+      {visitedOn && (
+        <span className="text-xs text-muted-foreground">
+          Marked visited on {new Date(`${visitedOn}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function SuggestCorrection({ lib }: { lib: Library }) {
+  return (
+    <section aria-labelledby="correction" className="rounded-xl border bg-card p-5 text-sm">
+      <h2 id="correction" className="mb-1 flex items-center gap-2 font-semibold">
+        <PencilLine className="size-4" aria-hidden /> Something wrong or missing?
+      </h2>
+      <p className="mb-3 text-muted-foreground">
+        Suggest a correction on GitHub with a link where it can be checked. Corrections are added only with a source.
+      </p>
+      <Button asChild size="sm" variant="outline">
+        <a href={correctionIssueUrl(lib)} target="_blank" rel="noreferrer noopener">
+          Suggest a correction <ExternalLink aria-hidden />
+        </a>
+      </Button>
+    </section>
   );
 }
 
@@ -87,6 +138,7 @@ function LibraryDetails({ lib }: { lib: Library }) {
           <Badge variant="secondary">{lib.type ? LIBRARY_TYPE_LABELS[lib.type] : 'Type not given'}</Badge>
           {lib.area && <Badge variant="outline">{lib.area}</Badge>}
         </div>
+        <MarkButtons libraryId={lib.id} />
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
@@ -142,6 +194,8 @@ function LibraryDetails({ lib }: { lib: Library }) {
               ))}
             </ul>
           </section>
+
+          <SuggestCorrection lib={lib} />
 
           <LocalNotes libraryId={lib.id} />
         </div>

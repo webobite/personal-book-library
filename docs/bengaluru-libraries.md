@@ -39,6 +39,11 @@ To run it:
 - **Near me** asks the browser for the visitor's location, sorts pinned libraries by straight-line distance and draws a blue dot. The location stays in the page's memory: it isn't saved or sent anywhere.
 - **Open now** reads OpenStreetMap-style `opening_hours` (`src/domain/opening-hours.ts`) in Bengaluru time (IST), wherever the visitor is. It understands day ranges and lists, several time ranges, `off`, `24/7`, `;` and `, ` rules, and skips `PH`/`SH` holiday rules. Anything else, including hours written as free text in the hand-gathered entries, counts as unknown and is hidden by the filter with a note saying how many.
 
+## Visited, favourites and corrections
+
+- **Favourite / Visited** buttons on each library page; the **My libraries** filter on the map page. Kept in this browser (`library-marks:v1`), not sent anywhere.
+- **Suggest a correction** opens the GitHub issue form `.github/ISSUE_TEMPLATE/library-correction.yml` with the library filled in. The form requires a source link, so a correction can be checked before it goes into `curated.json`.
+
 ## Licences
 
 - OpenStreetMap data and map tiles: © OpenStreetMap contributors, [Open Database Licence (ODbL 1.0)](https://www.openstreetmap.org/copyright). The attribution shows on the map and in the data file. Tiles come from `tile.openstreetmap.org` under the OSMF tile usage policy, which suits light use like this.

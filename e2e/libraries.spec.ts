@@ -177,3 +177,29 @@ test.describe('near me', () => {
     await expect(page.locator('.library-map-you')).toHaveCount(0);
   });
 });
+
+test('marks a library as favourite and visited, and filters by it', async ({ page }) => {
+  await page.goto('/#/libraries/state-central-library');
+  await page.getByRole('button', { name: 'Favourite' }).click();
+  await expect(page.getByRole('button', { name: 'Favourite' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Visited' }).click();
+  await expect(page.getByText(/Marked visited on/)).toBeVisible();
+
+  await page.goto('/#/libraries');
+  await page.getByRole('combobox', { name: 'My libraries' }).selectOption('favourites');
+  await expect(page.getByText(/Showing 1 of \d+ libraries/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /State Central Library/ })).toBeVisible();
+  await page.getByRole('combobox', { name: 'My libraries' }).selectOption('not-visited');
+  await expect(page.getByRole('link', { name: /State Central Library/ })).toHaveCount(0);
+
+  await page.reload();
+  await page.getByRole('combobox', { name: 'My libraries' }).selectOption('visited');
+  await expect(page.getByRole('link', { name: /State Central Library/ })).toBeVisible();
+});
+
+test('links to a ready-filled correction form on GitHub', async ({ page }) => {
+  await page.goto('/#/libraries/state-central-library');
+  const link = page.getByRole('link', { name: 'Suggest a correction' });
+  await expect(link).toHaveAttribute('href', /^https:\/\/github\.com\/webobite\/personal-book-library\/issues\/new\?template=library-correction\.yml/);
+  await expect(link).toHaveAttribute('target', '_blank');
+});
