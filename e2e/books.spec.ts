@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 async function addPhysicalBook(page: Page, title: string, author: string, pages: string, extra?: { isbn?: string }) {
   await page.goto('/#/books/new');
   await page.getByLabel('Title').fill(title);
-  await page.getByLabel('Author 1').fill(author);
+  await page.getByRole('textbox', { name: 'Author 1' }).fill(author);
   await page.getByLabel('Total pages').fill(pages);
   if (extra?.isbn) await page.getByLabel('ISBN').fill(extra.isbn);
   await page.getByRole('button', { name: 'Add book' }).click();
@@ -33,7 +33,7 @@ test('add, update progress, complete, edit and delete a book', async ({ page }) 
 
   await page.getByRole('link', { name: 'Edit' }).click();
   await page.getByRole('button', { name: 'Add another author' }).click();
-  await page.getByLabel('Author 2').fill('Henry L. Roediger III');
+  await page.getByRole('textbox', { name: 'Author 2' }).fill('Henry L. Roediger III');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Peter C. Brown, Henry L. Roediger III')).toBeVisible();
 
@@ -64,7 +64,7 @@ test('shows validation messages and blocks a duplicate ISBN', async ({ page }) =
 test('tracks an audiobook in hours and minutes', async ({ page }) => {
   await page.goto('/#/books/new');
   await page.getByLabel('Title').fill('Sapiens');
-  await page.getByLabel('Author 1').fill('Yuval Noah Harari');
+  await page.getByRole('textbox', { name: 'Author 1' }).fill('Yuval Noah Harari');
   await page.getByLabel('Format').selectOption('audiobook');
   await page.getByLabel('Hours', { exact: true }).fill('10');
   await page.getByLabel('Minutes', { exact: true }).fill('0');

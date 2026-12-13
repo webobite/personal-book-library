@@ -7,6 +7,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { db, onSchemaChangedElsewhere } from '@/db/database';
 import { errorMessage } from '@/data/errors';
 import { getSettings } from '@/data/settings';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { useApplyTheme } from '@/hooks/use-theme';
 import { router } from '@/router';
 import { useThemeStore } from '@/stores/theme-store';
@@ -16,6 +17,8 @@ type BootState = { kind: 'opening' } | { kind: 'ready' } | { kind: 'failed'; mes
 
 export function App() {
   useApplyTheme();
+  // On phones a bottom toast covers the form's submit button, so show it at the top.
+  const isDesktop = useMediaQuery('(min-width: 768px)');
   const [boot, setBoot] = useState<BootState>({ kind: 'opening' });
 
   useEffect(() => {
@@ -55,7 +58,7 @@ export function App() {
           action={<Button onClick={() => window.location.reload()}>Try again</Button>}
         />
       )}
-      <Toaster position="bottom-right" />
+      <Toaster position={isDesktop ? 'bottom-right' : 'top-center'} mobileOffset={{ top: 64 }} />
     </>
   );
 }
