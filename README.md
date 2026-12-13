@@ -2,7 +2,7 @@
 
 A local-first web app for keeping track of the physical books, eBooks and audiobooks you want to read, are reading and have finished. Everything is stored in your own browser with IndexedDB: no account, no server, no tracking.
 
-**Live app:** _link added after the first deploy_
+**Live app:** https://webobite.github.io/personal-book-library/
 
 ## Features
 
