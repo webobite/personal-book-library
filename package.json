@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "A local-first personal book library. All data stays in your browser (IndexedDB).",
+  "description": "A local-first personal book library. Data stays in your browser (IndexedDB), with optional sign-in to sync it and share recommendations.",
   "license": "MIT",
   "scripts": {
     "dev": "vite",
@@ -13,10 +13,12 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:db": "bash scripts/test-db.sh"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.16",
+    "@supabase/supabase-js": "^2.120.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dexie": "^4.4.7",
