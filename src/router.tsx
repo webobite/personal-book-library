@@ -2,13 +2,8 @@ import { createHashRouter, useRouteError } from 'react-router-dom';
 import { ErrorState } from '@/components/common/states';
 import { AppShell } from '@/components/layout/app-shell';
 import { Button } from '@/components/ui/button';
-import { BookDetailsPage } from '@/features/book-details/book-details-page';
-import { BookFormPage } from '@/features/book-form/book-form-page';
-import { DashboardPage } from '@/features/dashboard/dashboard-page';
 import { NotFoundPage } from '@/features/not-found-page';
-import { NotesPage } from '@/features/notes/notes-page';
-import { SettingsPage } from '@/features/settings/settings-page';
-import { ShelfPage } from '@/features/shelf/shelf-page';
+import type { ReadingStatus } from '@/domain/types';
 
 function RouteError() {
   const error = useRouteError();
@@ -22,22 +17,37 @@ function RouteError() {
   );
 }
 
+// Each screen loads on first visit, so the first page needs less JavaScript.
+function shelf(status?: ReadingStatus) {
+  return async () => {
+    const { ShelfPage } = await import('@/features/shelf/shelf-page');
+    return { Component: () => <ShelfPage status={status} /> };
+  };
+}
+
+function form(mode: 'create' | 'edit') {
+  return async () => {
+    const { BookFormPage } = await import('@/features/book-form/book-form-page');
+    return { Component: () => <BookFormPage mode={mode} /> };
+  };
+}
+
 /** Hash routing keeps the built app working on any static host without rewrites. */
 export const router = createHashRouter([
   {
     element: <AppShell />,
     errorElement: <RouteError />,
     children: [
-      { index: true, element: <DashboardPage /> },
-      { path: 'books', element: <ShelfPage /> },
-      { path: 'reading', element: <ShelfPage status="reading" /> },
-      { path: 'want-to-read', element: <ShelfPage status="want_to_read" /> },
-      { path: 'completed', element: <ShelfPage status="completed" /> },
-      { path: 'books/new', element: <BookFormPage mode="create" /> },
-      { path: 'books/:bookId', element: <BookDetailsPage /> },
-      { path: 'books/:bookId/edit', element: <BookFormPage mode="edit" /> },
-      { path: 'notes', element: <NotesPage /> },
-      { path: 'settings', element: <SettingsPage /> },
+      { index: true, lazy: async () => ({ Component: (await import('@/features/dashboard/dashboard-page')).DashboardPage }) },
+      { path: 'books', lazy: shelf() },
+      { path: 'reading', lazy: shelf('reading') },
+      { path: 'want-to-read', lazy: shelf('want_to_read') },
+      { path: 'completed', lazy: shelf('completed') },
+      { path: 'books/new', lazy: form('create') },
+      { path: 'books/:bookId', lazy: async () => ({ Component: (await import('@/features/book-details/book-details-page')).BookDetailsPage }) },
+      { path: 'books/:bookId/edit', lazy: form('edit') },
+      { path: 'notes', lazy: async () => ({ Component: (await import('@/features/notes/notes-page')).NotesPage }) },
+      { path: 'settings', lazy: async () => ({ Component: (await import('@/features/settings/settings-page')).SettingsPage }) },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
