@@ -1,5 +1,5 @@
 import { BookX } from 'lucide-react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { EmptyState, LoadingState } from '@/components/common/states';
 import { PageHeader } from '@/components/layout/page-header';
@@ -8,24 +8,52 @@ import { addBook, updateBook } from '@/data/books';
 import { errorMessage } from '@/data/errors';
 import { useBook } from '@/hooks/use-books';
 import { BookForm } from './book-form';
-import { bookToFormValues, emptyFormValues } from './form-values';
+import { bookSnapshotSchema } from '@/online/snapshot';
+import { bookToFormValues, emptyFormValues, type BookFormValues } from './form-values';
+import type { CoverRef } from '@/domain/types';
+
+/** A book suggested from a shared list, a recommendation or a message, passed in router state. */
+function usePrefill(): { values: BookFormValues; cover?: CoverRef } | null {
+  const location = useLocation();
+  const raw = (location.state as { prefill?: unknown } | null)?.prefill;
+  const parsed = bookSnapshotSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  const b = parsed.data;
+  return {
+    values: {
+      ...emptyFormValues(),
+      title: b.title,
+      authors: b.authors.map((name) => ({ name })),
+      isbn: b.isbn ?? '',
+    },
+    cover: b.coverUrl ? { kind: 'url', url: b.coverUrl } : undefined,
+  };
+}
 
 export function BookFormPage({ mode }: { mode: 'create' | 'edit' }) {
   const navigate = useNavigate();
   const { bookId } = useParams();
   const book = useBook(mode === 'edit' ? bookId : undefined);
+  const prefill = usePrefill();
 
   if (mode === 'create') {
     return (
       <>
-        <PageHeader title="Add book" />
+        <PageHeader title="Add book" description={prefill ? 'Check the details and add the page count.' : undefined} />
         <BookForm
-          defaultValues={emptyFormValues()}
+          defaultValues={prefill?.values ?? emptyFormValues()}
+          initialCover={prefill?.cover}
           submitLabel="Add book"
           onCancel={() => navigate(-1)}
           onSubmit={async (input, cover) => {
             try {
-              const created = await addBook(input, cover.action === 'set' ? cover.cover : undefined);
+              const chosen =
+                cover.action === 'set'
+                  ? cover.cover
+                  : cover.action === 'keep' && prefill?.cover?.kind === 'url'
+                    ? { kind: 'url' as const, url: prefill.cover.url }
+                    : undefined;
+              const created = await addBook(input, chosen);
               toast.success(`Added “${created.title}”`);
               navigate(`/books/${created.id}`, { replace: true });
             } catch (error) {

@@ -22,6 +22,7 @@ import { formatTimestamp, todayLocal } from '@/domain/dates';
 import { useAllBooks } from '@/hooks/use-books';
 import { useSettings } from '@/hooks/use-settings';
 import { downloadText, formatBytes } from '@/lib/download';
+import { useSession } from '@/online/session-store';
 import { useThemeStore } from '@/stores/theme-store';
 import { useUiStore } from '@/stores/ui-store';
 
@@ -322,11 +323,15 @@ function StorageCard() {
 function DangerCard() {
   const books = useAllBooks();
   const count = books?.length ?? 0;
+  const signedIn = useSession((s) => s.phase === 'signed-in');
   return (
     <Card className="border-destructive/40">
       <CardHeader>
         <CardTitle>Clear all data</CardTitle>
-        <CardDescription>Deletes every book, note, quote, reading history entry and cover image in this browser.</CardDescription>
+        <CardDescription>
+          Deletes every book, note, quote, reading history entry and cover image in this browser.
+          {signedIn && ' You are signed in, so they are deleted from your account and your other devices too.'}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <TypedConfirmDialog
@@ -337,7 +342,12 @@ function DangerCard() {
             </Button>
           }
           title="Delete your whole library?"
-          description={<span>This deletes {plural(count, 'book')} and everything attached to them. It can't be undone.</span>}
+          description={
+            <span>
+              This deletes {plural(count, 'book')} and everything attached to them
+              {signedIn ? ', here and in your account' : ''}. It can't be undone.
+            </span>
+          }
           extra={
             <Button variant="outline" onClick={() => void runExport()}>
               <Download aria-hidden />

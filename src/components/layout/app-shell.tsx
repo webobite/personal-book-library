@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { OnlineNav } from '@/features/online/online-nav';
 import { cn } from '@/lib/utils';
 import { NAV_ITEMS } from './nav-items';
 
@@ -58,6 +59,7 @@ export function AppShell() {
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r bg-sidebar px-3 py-5 md:flex">
         <Brand />
         <NavList />
+        <OnlineNav />
         <AddBookButton className="mt-auto" />
       </aside>
 
@@ -73,6 +75,7 @@ export function AppShell() {
             <SheetDescription className="sr-only">Main navigation</SheetDescription>
             <Brand />
             <NavList onNavigate={() => setMenuOpen(false)} />
+            <OnlineNav onNavigate={() => setMenuOpen(false)} />
           </SheetContent>
         </Sheet>
         <Brand />

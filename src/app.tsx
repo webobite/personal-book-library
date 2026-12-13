@@ -9,6 +9,7 @@ import { errorMessage } from '@/data/errors';
 import { getSettings } from '@/data/settings';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useApplyTheme } from '@/hooks/use-theme';
+import { startOnline } from '@/online/session';
 import { router } from '@/router';
 import { useThemeStore } from '@/stores/theme-store';
 import { useUiStore } from '@/stores/ui-store';
@@ -31,6 +32,8 @@ export function App() {
         useThemeStore.getState().setPreference(settings.theme);
         useUiStore.getState().initShelfView(settings.defaultView);
         setBoot({ kind: 'ready' });
+        // Online mode loads its code only when this site has a Supabase project configured.
+        void startOnline();
       } catch (error) {
         if (!cancelled) setBoot({ kind: 'failed', message: errorMessage(error) });
       }
