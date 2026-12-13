@@ -5,3 +5,6 @@ playwright-report
 test-results
 .DS_Store
 .env*
+
+# Placeholder values only; real ones go in .env.local
+!.env.example

@@ -16,6 +16,18 @@ IndexedDB has no foreign keys. The data layer keeps references valid: deleting a
 
 Rows without an ISBN are not entered in the unique `isbn` index, so any number of books may have no ISBN. ISBNs are stored normalised as ISBN-13.
 
+## Version 2
+
+Adds two tables for online mode; nothing else changes and existing data is kept.
+
+| Table | Primary key | Indexes | Holds |
+|---|---|---|---|
+| `syncShadow` | `key` (`collection:id`) | `collection` | The version of each row last synced with the account, so sync can tell what changed and what was deleted |
+| `syncMeta` | `key` | | Which account this browser's library belongs to, and the sync cursor |
+
+The online database (Postgres on Supabase) is described in [Online mode](online-mode.md) and defined in
+`supabase/migrations/`.
+
 ## Changing the schema
 
 1. Never edit a `version(n)` block that has shipped.

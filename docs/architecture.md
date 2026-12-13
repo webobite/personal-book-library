@@ -10,6 +10,7 @@
 | `src/hooks` | Reactive reads (`useLiveQuery`) and small UI hooks | `data`, `domain` |
 | `src/stores` | Zustand, UI state only (view mode, search, filters, sort, theme) | `domain` types |
 | `src/components` | `ui/` shadcn primitives, `layout/`, `common/`, `book/` building blocks | hooks, stores |
+| `src/online` | Optional online mode: Supabase client (loaded only when configured), sign-in session, sync engine, lists, community and chat calls. Throws `OnlineError` only. | `db`, `data`, `domain` |
 | `src/features` | One folder per screen | everything above |
 
 ## Decisions
@@ -24,3 +25,4 @@
 8. **Search, filters and sort run in memory** on the live book list (`domain/library-query.ts`). They are pure functions, so they are unit-tested without a browser, and a personal library of a few thousand books filters instantly. Search ignores case and accents and matches title, any author, or ISBN digits. The current search, filters and sort live in the Zustand UI store for the browser session.
 9. **Status shelves** (Currently Reading, Want to Read, Completed) are the same shelf screen with a fixed status, so the status filter is hidden there.
 10. **Dashboard numbers are derived** from the book list (`domain/dashboard.ts`), never stored.
+11. **Online mode is an add-on, not a rewrite.** IndexedDB stays the source of truth for every screen; `src/online/sync-engine.ts` copies changes to and from the account in the background (see [Online mode](online-mode.md)). Security lives in the database (row-level security and column grants), not in the client.

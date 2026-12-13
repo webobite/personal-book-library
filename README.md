@@ -1,6 +1,6 @@
 # Bookshelf: a personal book library
 
-A local-first web app for keeping track of the physical books, eBooks and audiobooks you want to read, are reading and have finished. Everything is stored in your own browser with IndexedDB: no account, no server, no tracking.
+A local-first web app for keeping track of the physical books, eBooks and audiobooks you want to read, are reading and have finished. Everything is stored in your own browser with IndexedDB: no account needed, no tracking. An optional online mode adds sign-in, sync across devices, shareable recommendation lists, community recommendations and messages between readers.
 
 **Live app:** https://webobite.github.io/personal-book-library/
 
@@ -15,6 +15,7 @@ A local-first web app for keeping track of the physical books, eBooks and audiob
 - **Notes and quotes:** on every book, with an optional page or time, plus a Notes page that searches across all books.
 - **Backup and restore:** export everything to a JSON file (cover images included); restore with a validated preview, then merge or replace.
 - **Bengaluru Libraries (prototype):** a map of libraries in Bengaluru with search and area and type filters, and a page per library with its sources, a list of what no source gave, and personal notes kept in this browser. Real, cited data only. See [Bengaluru library data](docs/bengaluru-libraries.md).
+- **Online mode (optional):** sign in with an emailed code to sync your library across devices; curate recommendation lists and share them by link; recommend books to the community; see who's online, offline or disabled; message other readers and send them books. Off unless the site is connected to a Supabase project. See [Online mode](docs/online-mode.md).
 - **Settings:** light, dark or system theme, default shelf view, storage use, and clearing all data.
 - Works on phones and desktops, keyboard accessible, checked with axe in both themes.
 
@@ -44,6 +45,7 @@ npm run dev        # http://localhost:5173
 | `npm run preview` | Serve the production build at http://localhost:4173 |
 | `npm test` | Unit and integration tests (Vitest) |
 | `npm run test:e2e` | End-to-end tests (Playwright). Run `npx playwright install chromium` once first |
+| `npm run test:db` | Online-mode database security tests on a throwaway Postgres (uses `PGHOST` and friends) |
 | `npm run lint` / `npm run typecheck` | Static checks |
 
 ## Docs
@@ -52,11 +54,13 @@ npm run dev        # http://localhost:5173
 - [Database](docs/database.md): IndexedDB tables, indexes and how to change the schema safely
 - [Backup and restore](docs/backup-and-restore.md): how to back up, restore and move your library, and the file format
 - [Bengaluru library data](docs/bengaluru-libraries.md): where the map data comes from, the no-guessing rule, and how to refresh it from OpenStreetMap
+- [Online mode](docs/online-mode.md): setting up Supabase, what is stored where, and how it is protected
 - [Building and deploying](docs/deployment.md): build output, GitHub Pages and other hosts
 
 ## Tests
 
 - **Unit and integration (Vitest):** ISBN, progress and status rules, form and backup validation, search, filter and sort, dashboard numbers, and the data layer against an in-memory IndexedDB (`fake-indexeddb`).
+- **Online mode:** the sync engine against an in-memory fake server (conflicts, deletes, two devices, two accounts on one browser), input checks, and database security tests in Postgres.
 - **End to end (Playwright), desktop and phone sizes:** adding, editing and deleting books; progress and completion; validation and duplicate ISBNs; audiobooks; shelf search, filters, sorting and views; notes and quotes; export, clear, merge and replace; accessibility (axe, light and dark) and phone-width layout.
 
 GitHub Actions runs all of it on every push.
@@ -67,7 +71,7 @@ React, TypeScript (strict), Vite, Tailwind CSS v4, shadcn/ui (Radix), Dexie.js, 
 
 ## Not included (by design)
 
-No backend, accounts, sync, or online book lookups. Covers from links load directly from the image's site.
+No online book lookups. Without online mode there is no backend, account or sync. Covers from links load directly from the image's site.
 
 ## License
 

@@ -40,12 +40,34 @@ jobs:
             test-results
           retention-days: 7
 
+  database:
+    # Applies the online-mode migration to a throwaway Postgres and runs its security tests
+    # (who can read and change what). Needs no Supabase account.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/test-db.sh
+
   pages-build:
     # Builds the tested app and uploads it for Pages. A separate job from the deploy, as in
     # GitHub's own starter workflow: deploying in the same job as the upload sometimes ran
     # before the artifact was visible ("No artifacts named github-pages were found").
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && github.event.repository.private == false
-    needs: check
+    needs: [check, database]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -55,7 +77,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Online mode turns on when these repository variables are set (see docs/online-mode.md).
+      # Both are public by design: the anon key only allows what the database's row-level security allows.
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
