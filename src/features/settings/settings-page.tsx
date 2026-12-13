@@ -8,6 +8,7 @@ import type { ShelfView, ThemePreference } from '@/domain/types';
 import { useSettings } from '@/hooks/use-settings';
 import { useThemeStore } from '@/stores/theme-store';
 import { useUiStore } from '@/stores/ui-store';
+import { DataSection } from './data-section';
 
 export function SettingsPage() {
   const settings = useSettings();
@@ -72,14 +73,7 @@ export function SettingsPage() {
             />
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Your data</CardTitle>
-            <CardDescription>
-              Your library is stored only in this browser. Export, import and storage details arrive in a later phase.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <DataSection />
       </div>
     </>
   );
