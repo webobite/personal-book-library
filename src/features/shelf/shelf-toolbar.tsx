@@ -1,5 +1,5 @@
-import { LayoutGrid, List, Search, SlidersHorizontal, X } from 'lucide-react';
-import { useId } from 'react';
+import { LayoutGrid, Library, List, Search, SlidersHorizontal, X } from 'lucide-react';
+import { useEffect, useId, useRef } from 'react';
 import { ChipGroup } from '@/components/common/chip-group';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +27,20 @@ export function ShelfToolbar({
   const { setSearch, setSort, setShelfView, toggleStatus, toggleFormat, toggleGenre, setFavouritesOnly, clearFilters } =
     useUiStore.getState();
   const panelId = useId();
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // Press "/" anywhere on a shelf to jump to search, as on many reading and code sites.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const counted = showStatusFilter ? filters : { ...filters, statuses: [] };
   const count = activeFilterCount(counted);
 
@@ -34,19 +48,23 @@ export function ShelfToolbar({
     <div className="mb-5 grid gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-48 flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
+            ref={searchRef}
             type="search"
             aria-label="Search by title, author or ISBN"
             placeholder="Search title, author or ISBN"
             value={filters.search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-8"
+            className="h-10 pr-10 pl-9"
           />
+          <kbd className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-input bg-muted px-1.5 font-sans text-[0.6875rem] text-muted-foreground sm:block" aria-hidden>
+            /
+          </kbd>
         </div>
         <NativeSelect
           aria-label="Sort by"
-          className="h-9 w-auto"
+          className="w-auto [&_select]:h-10"
           value={sort}
           onChange={(e) => setSort(e.target.value as SortKey)}
         >
@@ -58,6 +76,7 @@ export function ShelfToolbar({
         </NativeSelect>
         <Button
           variant="outline"
+          className="h-10"
           aria-expanded={filtersOpen}
           aria-controls={panelId}
           onClick={() => onFiltersOpenChange(!filtersOpen)}
@@ -65,11 +84,12 @@ export function ShelfToolbar({
           <SlidersHorizontal aria-hidden />
           Filters{count > 0 ? ` (${count})` : ''}
         </Button>
-        <div role="group" aria-label="View" className="inline-flex rounded-md border p-0.5">
+        <div role="group" aria-label="View" className="inline-flex h-10 items-center rounded-md border border-input bg-card p-0.5">
           {(
             [
               ['grid', LayoutGrid, 'Grid view'],
               ['list', List, 'List view'],
+              ['spines', Library, 'Spine view'],
             ] as const
           ).map(([value, Icon, label]) => (
             <button
@@ -79,8 +99,8 @@ export function ShelfToolbar({
               aria-pressed={view === value}
               onClick={() => setShelfView(value)}
               className={cn(
-                'rounded-sm p-1.5 text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                view === value && 'bg-accent text-foreground',
+                'grid size-8 place-items-center rounded-[calc(var(--radius)-2px)] text-muted-foreground transition-colors duration-150 hover:text-foreground',
+                view === value && 'bg-primary text-primary-foreground hover:text-primary-foreground',
               )}
             >
               <Icon className="size-4" aria-hidden />
@@ -90,7 +110,11 @@ export function ShelfToolbar({
       </div>
 
       {filtersOpen && (
-        <section id={panelId} aria-label="Filters" className="grid gap-4 rounded-xl border bg-card p-4">
+        <section
+          id={panelId}
+          aria-label="Filters"
+          className="grid gap-5 rounded-lg border bg-card p-4 shadow-[var(--shadow-paper)] animate-in fade-in-0 slide-in-from-top-1 duration-200 sm:p-5"
+        >
           {showStatusFilter && (
             <ChipGroup
               label="Status"

@@ -8,6 +8,7 @@ import {
 } from '@/data/libraries';
 import {
   OSM_CACHE_KEY,
+  OVERPASS_ENDPOINTS,
   OVERPASS_URL,
   fetchOsmElements,
   mergeOsmIntoDataset,
@@ -98,14 +99,41 @@ describe('fetchOsmElements', () => {
     expect(out).toEqual([elements[0]]);
   });
 
-  it('gives readable errors', async () => {
-    await expect(fetchOsmElements(vi.fn().mockResolvedValue(jsonResponse({}, 429)))).rejects.toThrow(/busy/);
-    await expect(fetchOsmElements(vi.fn().mockResolvedValue(jsonResponse({}, 400)))).rejects.toThrow(/HTTP 400/);
-    await expect(fetchOsmElements(vi.fn().mockRejectedValue(new TypeError('net')))).rejects.toThrow(/Couldn't reach/);
-    await expect(fetchOsmElements(vi.fn().mockResolvedValue(jsonResponse({ elements: [], remark: 'timeout' })))).rejects.toThrow(
+  const fast = { retryDelayMs: 0 };
+
+  it('falls back to the next server when one is busy or unreachable', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({}, 502))
+      .mockResolvedValueOnce(jsonResponse({ elements: [elements[1]] }));
+    expect(await fetchOsmElements(fetchMock, fast)).toEqual([elements[1]]);
+    expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([OVERPASS_ENDPOINTS[0], OVERPASS_ENDPOINTS[1]]);
+
+    const flaky = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('net'))
+      .mockResolvedValueOnce(jsonResponse({ elements: [], remark: 'runtime error: timeout' }))
+      .mockResolvedValueOnce(jsonResponse({ elements: [elements[0]] }));
+    expect(await fetchOsmElements(flaky, fast)).toEqual([elements[0]]);
+    expect(flaky).toHaveBeenCalledTimes(3); // both servers, then the first one again
+  });
+
+  it('gives readable errors once every server has been tried twice', async () => {
+    const busy = vi.fn(() => Promise.resolve(jsonResponse({}, 502)));
+    await expect(fetchOsmElements(busy, fast)).rejects.toThrow(/busy right now \(HTTP 502\)/);
+    expect(busy).toHaveBeenCalledTimes(OVERPASS_ENDPOINTS.length * 2);
+    await expect(fetchOsmElements(vi.fn(() => Promise.resolve(jsonResponse({}, 429))), fast)).rejects.toThrow(/busy/);
+    await expect(fetchOsmElements(vi.fn().mockRejectedValue(new TypeError('net')), fast)).rejects.toThrow(/Couldn't reach/);
+    await expect(fetchOsmElements(vi.fn(() => Promise.resolve(jsonResponse({ elements: [], remark: 'timeout' }))), fast)).rejects.toThrow(
       /timeout/,
     );
-    await expect(fetchOsmElements(vi.fn().mockResolvedValue(jsonResponse({ nope: 1 })))).rejects.toThrow(/without a list/);
+    await expect(fetchOsmElements(vi.fn(() => Promise.resolve(jsonResponse({ nope: 1 }))), fast)).rejects.toThrow(/without a list/);
+  });
+
+  it('does not retry a request the server refuses outright', async () => {
+    const bad = vi.fn(() => Promise.resolve(jsonResponse({}, 400)));
+    await expect(fetchOsmElements(bad, fast)).rejects.toThrow(/HTTP 400/);
+    expect(bad).toHaveBeenCalledTimes(1);
   });
 });
 

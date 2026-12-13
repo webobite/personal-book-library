@@ -12,7 +12,7 @@ export function FavouriteToggle({ value, onChange }: { value: boolean; onChange:
       aria-label={value ? 'Remove from favourites' : 'Add to favourites'}
       onClick={() => onChange(!value)}
     >
-      <Heart className={cn('transition-colors', value ? 'fill-rose-500 text-rose-500' : 'text-muted-foreground')} />
+      <Heart className={cn('transition-colors', value ? 'animate-[pop_360ms_var(--ease-out)] fill-brand text-brand' : 'text-muted-foreground')} />
     </Button>
   );
 }

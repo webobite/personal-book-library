@@ -51,6 +51,10 @@ test('dashboard, shelf search, filters, sorting, views and quick status change',
 
   await page.getByRole('button', { name: 'List view' }).click();
   await expect(page.getByRole('list', { name: 'My Books list' }).getByRole('listitem')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Spine view' }).click();
+  const spines = page.getByRole('list', { name: 'My Books shelf' }).getByRole('link');
+  await expect(spines).toHaveCount(3);
+  await expect(spines.first()).toHaveAccessibleName(/^Atomic Habits/);
   await page.getByRole('button', { name: 'Grid view' }).click();
 
   await page.getByLabel('Status of Atomic Habits').selectOption('reading');

@@ -1,76 +1,101 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '@fontsource-variable/newsreader/wght.css';
+@import '@fontsource-variable/newsreader/wght-italic.css';
+@import '@fontsource-variable/instrument-sans/wght.css';
 
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens. Warm paper neutrals, one ink accent, and five status colours.
- * Every colour is a CSS variable so light and dark themes share one component set.
+ * Design tokens: "reading room".
+ * Warm paper, black ink, and one laterite accent taken from the red stone of
+ * Bengaluru's State Central Library in Cubbon Park. Blue-violet is avoided on
+ * purpose (see docs/design.md). Every colour is a CSS variable so light and
+ * dark themes share one component set, and every text pairing meets WCAG AA.
  */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.375rem;
 
-  --background: oklch(0.985 0.004 85);
-  --foreground: oklch(0.22 0.01 60);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.01 60);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.01 60);
-  --primary: oklch(0.36 0.07 255);
-  --primary-foreground: oklch(0.985 0.004 85);
-  --secondary: oklch(0.955 0.006 85);
-  --secondary-foreground: oklch(0.26 0.01 60);
-  --muted: oklch(0.955 0.006 85);
-  --muted-foreground: oklch(0.5 0.012 60);
-  --accent: oklch(0.94 0.012 85);
-  --accent-foreground: oklch(0.26 0.01 60);
-  --destructive: oklch(0.55 0.2 27);
-  --border: oklch(0.9 0.008 85);
-  --input: oklch(0.88 0.008 85);
-  --ring: oklch(0.55 0.08 255);
+  --background: oklch(0.972 0.009 80);
+  --foreground: oklch(0.2 0.012 50);
+  --card: oklch(0.992 0.004 80);
+  --card-foreground: oklch(0.2 0.012 50);
+  --popover: oklch(0.992 0.004 80);
+  --popover-foreground: oklch(0.2 0.012 50);
+  /* Primary actions are set in ink, like type on a page. */
+  --primary: oklch(0.23 0.014 50);
+  --primary-foreground: oklch(0.972 0.009 80);
+  --secondary: oklch(0.94 0.01 80);
+  --secondary-foreground: oklch(0.24 0.012 50);
+  --muted: oklch(0.94 0.01 80);
+  --muted-foreground: oklch(0.48 0.015 60);
+  --accent: oklch(0.93 0.014 75);
+  --accent-foreground: oklch(0.22 0.012 50);
+  /* The one brand colour: laterite. Used for marks, progress and focus, never for large fills. */
+  --brand: oklch(0.5 0.135 38);
+  --brand-foreground: oklch(0.99 0.004 80);
+  --brand-soft: oklch(0.93 0.035 45);
+  --destructive: oklch(0.52 0.19 25);
+  --border: oklch(0.885 0.012 75);
+  --input: oklch(0.86 0.012 75);
+  --ring: oklch(0.5 0.135 38);
 
-  --sidebar: oklch(0.97 0.006 85);
+  --sidebar: oklch(0.955 0.011 78);
+  --shelf: oklch(0.83 0.03 65);
 
-  /* Reading status colours (text on tinted background meets WCAG AA). */
-  --status-want: oklch(0.48 0.1 255);
-  --status-reading: oklch(0.47 0.11 160);
-  --status-completed: oklch(0.45 0.1 300);
-  --status-on-hold: oklch(0.5 0.11 70);
-  --status-dropped: oklch(0.5 0.02 60);
+  /* Reading status colours (text on paper meets WCAG AA). */
+  --status-want: oklch(0.47 0.08 215);
+  --status-reading: oklch(0.47 0.1 155);
+  --status-completed: oklch(0.46 0.1 330);
+  --status-on-hold: oklch(0.5 0.1 70);
+  --status-dropped: oklch(0.5 0.015 60);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-paper: 0 1px 1px oklch(0.2 0.02 50 / 6%), 0 2px 6px -1px oklch(0.2 0.02 50 / 10%);
+  --shadow-book: 0 1px 2px oklch(0.2 0.02 50 / 18%), 0 6px 14px -6px oklch(0.2 0.02 50 / 35%);
+  --shadow-book-lift: 0 2px 4px oklch(0.2 0.02 50 / 16%), 0 16px 28px -10px oklch(0.2 0.02 50 / 40%);
 }
 
 .dark {
-  --background: oklch(0.17 0.006 60);
-  --foreground: oklch(0.93 0.006 85);
-  --card: oklch(0.21 0.006 60);
-  --card-foreground: oklch(0.93 0.006 85);
-  --popover: oklch(0.21 0.006 60);
-  --popover-foreground: oklch(0.93 0.006 85);
-  --primary: oklch(0.78 0.08 255);
-  --primary-foreground: oklch(0.18 0.01 255);
-  --secondary: oklch(0.26 0.006 60);
-  --secondary-foreground: oklch(0.93 0.006 85);
-  --muted: oklch(0.26 0.006 60);
-  --muted-foreground: oklch(0.7 0.01 70);
-  --accent: oklch(0.28 0.008 60);
-  --accent-foreground: oklch(0.93 0.006 85);
-  --destructive: oklch(0.65 0.19 25);
+  --background: oklch(0.165 0.008 55);
+  --foreground: oklch(0.93 0.012 80);
+  --card: oklch(0.205 0.008 55);
+  --card-foreground: oklch(0.93 0.012 80);
+  --popover: oklch(0.215 0.008 55);
+  --popover-foreground: oklch(0.93 0.012 80);
+  --primary: oklch(0.92 0.012 80);
+  --primary-foreground: oklch(0.2 0.012 50);
+  --secondary: oklch(0.25 0.008 55);
+  --secondary-foreground: oklch(0.93 0.012 80);
+  --muted: oklch(0.25 0.008 55);
+  --muted-foreground: oklch(0.72 0.014 70);
+  --accent: oklch(0.27 0.01 55);
+  --accent-foreground: oklch(0.93 0.012 80);
+  --brand: oklch(0.74 0.12 48);
+  --brand-foreground: oklch(0.18 0.02 45);
+  --brand-soft: oklch(0.3 0.05 45);
+  --destructive: oklch(0.68 0.18 25);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.6 0.08 255);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.74 0.12 48);
 
-  --sidebar: oklch(0.19 0.006 60);
+  --sidebar: oklch(0.185 0.008 55);
+  --shelf: oklch(0.32 0.02 55);
 
-  --status-want: oklch(0.78 0.09 255);
-  --status-reading: oklch(0.78 0.11 160);
-  --status-completed: oklch(0.78 0.09 300);
+  --status-want: oklch(0.78 0.08 215);
+  --status-reading: oklch(0.78 0.11 155);
+  --status-completed: oklch(0.78 0.09 330);
   --status-on-hold: oklch(0.82 0.1 75);
-  --status-dropped: oklch(0.72 0.02 60);
+  --status-dropped: oklch(0.72 0.015 60);
+
+  --shadow-paper: 0 1px 0 oklch(1 0 0 / 4%) inset, 0 2px 8px -2px oklch(0 0 0 / 40%);
+  --shadow-book: 0 1px 2px oklch(0 0 0 / 50%), 0 8px 18px -8px oklch(0 0 0 / 70%);
+  --shadow-book-lift: 0 2px 4px oklch(0 0 0 / 50%), 0 18px 30px -10px oklch(0 0 0 / 75%);
 }
 
 @theme inline {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Newsreader Variable', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -92,6 +117,10 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-shelf: var(--shelf);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -106,24 +135,138 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/60;
   }
   html {
     color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+    /* Keep focused or scrolled-to elements clear of the sticky header and the phone's bottom bar. */
+    scroll-padding-top: calc(4rem + env(safe-area-inset-top));
+  }
+  @media (width < 48rem) {
+    html:has(main[data-tab-bar]) {
+      scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    }
+  }
+  @media (width >= 48rem) {
+    html {
+      scroll-padding-top: 1rem;
+    }
   }
   html.dark {
     color-scheme: dark;
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: 'cv11', 'ss01';
+    font-feature-settings: 'ss01', 'cv01';
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--brand-soft);
+    color: var(--foreground);
+  }
+  /* One focus style everywhere: a laterite outline that clears the element. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
+  }
+}
+
+@layer components {
+  /* Small-caps section label, used above groups instead of heavy headings. */
+  .eyebrow {
+    @apply text-[0.6875rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase;
+  }
+
+  /* A book as an object: spine crease on the left, light catching the edge. */
+  .book-object {
+    box-shadow: var(--shadow-book);
+    border-radius: 2px 4px 4px 2px;
+    transition:
+      transform 260ms var(--ease-out),
+      box-shadow 260ms var(--ease-out);
+  }
+  .book-object::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      oklch(0 0 0 / 22%) 0,
+      oklch(1 0 0 / 14%) 3px,
+      oklch(0 0 0 / 10%) 6px,
+      transparent 14px,
+      transparent calc(100% - 2px),
+      oklch(0 0 0 / 12%) 100%
+    );
+  }
+  @media (hover: hover) {
+    .group:hover .book-object.can-lift,
+    .book-object.can-lift:hover {
+      transform: translateY(-4px) rotate(-0.6deg);
+      box-shadow: var(--shadow-book-lift);
+    }
+  }
+
+  /* Gentle entrance for a new screen. Reduced-motion users get none. */
+  .page-enter {
+    animation: page-enter 320ms var(--ease-out) both;
+  }
+
+  /* Hide scrollbars on horizontal shelves while keeping them scrollable. */
+  .scroll-shelf {
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+  }
+  .scroll-shelf::-webkit-scrollbar {
+    display: none;
+  }
+  .scroll-shelf > * {
+    scroll-snap-align: start;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
   }
 }

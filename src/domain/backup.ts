@@ -88,7 +88,7 @@ export const backupFileSchema = z
       activity: z.array(backupActivitySchema).max(2_000_000),
       covers: z.array(backupCoverSchema).max(100_000),
       settings: z
-        .object({ theme: z.enum(['system', 'light', 'dark']).optional(), defaultView: z.enum(['grid', 'list']).optional() })
+        .object({ theme: z.enum(['system', 'light', 'dark']).optional(), defaultView: z.enum(['grid', 'list', 'spines']).optional() })
         .optional(),
     }),
   })

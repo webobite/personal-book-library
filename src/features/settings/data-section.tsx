@@ -170,7 +170,7 @@ function ImportCard() {
         )}
 
         {pending && summary && (
-          <section aria-label="Backup preview" className="grid gap-4 rounded-xl border bg-muted/40 p-4">
+          <section aria-label="Backup preview" className="grid gap-4 rounded-lg border bg-muted/40 p-4">
             <div className="grid gap-1 text-sm">
               <p className="font-medium">{pending.fileName}</p>
               <p className="text-muted-foreground">Made {formatTimestamp(summary.exportedAt)}</p>

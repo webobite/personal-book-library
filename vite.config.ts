@@ -8,7 +8,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
  * Hosts the app talks to. A request to any other host is blocked by the Content Security Policy,
  * so add a host here when a feature starts calling a new service.
  */
-const CONNECT_HOSTS = ['https://overpass-api.de'];
+const CONNECT_HOSTS = ['https://overpass-api.de', 'https://overpass.private.coffee'];
 
 function originOf(url: string | undefined): string | null {
   try {

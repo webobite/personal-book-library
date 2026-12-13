@@ -59,12 +59,12 @@ export function ProgressPanel({ book }: { book: Book }) {
   const pct = displayPercent(book);
 
   return (
-    <section aria-labelledby="progress-heading" className="grid gap-3 rounded-xl border bg-card p-4 sm:p-5">
+    <section aria-labelledby="progress-heading" className="grid gap-3 rounded-lg border bg-card p-4 shadow-[var(--shadow-paper)] sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="progress-heading" className="text-sm font-semibold">
+        <h2 id="progress-heading" className="eyebrow">
           Progress
         </h2>
-        <span className="text-2xl font-semibold tabular-nums">{pct}%</span>
+        <span className="font-serif text-3xl font-light tabular-nums">{pct}%</span>
       </div>
       <ProgressBar value={progressPercent(book)} label={`${pct}% read`} />
       <p className="text-sm text-muted-foreground">

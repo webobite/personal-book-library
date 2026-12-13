@@ -21,8 +21,8 @@ export function Segmented<T extends string>({
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            'rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-            value === option.value && 'bg-background font-medium text-foreground shadow-xs',
+            'rounded-[calc(var(--radius)-1px)] px-3 py-1.5 text-sm text-muted-foreground transition-[color,background-color,box-shadow] duration-200 hover:text-foreground',
+            value === option.value && 'bg-card font-medium text-foreground shadow-[var(--shadow-paper)]',
           )}
         >
           {option.label}

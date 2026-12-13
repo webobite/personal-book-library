@@ -1,10 +1,13 @@
 import { expect, test } from '@playwright/test';
 
+/** Every public OpenStreetMap search server the app may call. */
+const OVERPASS = /^https:\/\/(overpass\.private\.coffee|overpass-api\.de)\/api\/interpreter/;
+
 // Map tiles come from openstreetmap.org; the tests check our page, not the tiles.
 test.beforeEach(async ({ page }) => {
   await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
   // Never reach the live OpenStreetMap search from tests; tests that need it answer it themselves.
-  await page.route('https://overpass-api.de/**', (route) => route.abort());
+  await page.route(OVERPASS, (route) => route.abort());
 });
 
 test('opens the library map from the navigation', async ({ page }) => {
@@ -78,7 +81,7 @@ test('shows a not-found state for an unknown library', async ({ page }) => {
 
 test('refreshes from OpenStreetMap in the app and keeps it after a reload', async ({ page }) => {
   // A small, fixed OpenStreetMap answer so the test doesn't depend on the live service.
-  await page.route('https://overpass-api.de/api/interpreter', (route) =>
+  await page.route(OVERPASS, (route) =>
     route.fulfill({
       status: 200,
       headers: { 'Access-Control-Allow-Origin': '*' },
@@ -118,7 +121,7 @@ test('refreshes from OpenStreetMap in the app and keeps it after a reload', asyn
 });
 
 test('shows a readable message when OpenStreetMap is busy', async ({ page }) => {
-  await page.route('https://overpass-api.de/api/interpreter', (route) =>
+  await page.route(OVERPASS, (route) =>
     route.fulfill({ status: 429, headers: { 'Access-Control-Allow-Origin': '*' }, body: 'busy' }),
   );
   await page.goto('/#/libraries');
@@ -134,7 +137,7 @@ const osmFixture = {
 };
 
 async function addFixtureLibraries(page: import('@playwright/test').Page) {
-  await page.route('https://overpass-api.de/api/interpreter', (route) =>
+  await page.route(OVERPASS, (route) =>
     route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', json: osmFixture }),
   );
   await page.goto('/#/libraries');

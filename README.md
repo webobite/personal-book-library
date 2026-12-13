@@ -10,14 +10,14 @@ A local-first web app for keeping track of the physical books, eBooks and audiob
 - **Books:** add, edit and delete physical books, eBooks and audiobooks, with cover upload or image link, genre, ISBN (validated, ISBN-10 or ISBN-13), publisher, description, rating, favourite and a short personal note.
 - **Reading status:** Want to Read, Currently Reading, Completed, On Hold, Dropped. Completing a book sets progress to 100% and records the finish date.
 - **Progress:** pages for print and eBooks, hours and minutes for audiobooks, always kept between 0 and 100%, with a reading history.
-- **Shelves:** grid or list view, quick status change from each card, shelves for each main status.
+- **Shelves:** grid, list or spine view (books spine-out on a shelf), quick status change from each card, shelves for each main status. Press `/` to jump to search.
 - **Search, filter and sort:** search by title, author or ISBN; filter by status, format, genre and favourites; sort by recently added, recently updated, title, author, rating or recently completed.
 - **Notes and quotes:** on every book, with an optional page or time, plus a Notes page that searches across all books.
 - **Backup and restore:** export everything to a JSON file (cover images included); restore with a validated preview, then merge or replace.
 - **Bengaluru Libraries (prototype):** a map of libraries in Bengaluru with search and area and type filters, and a page per library with its sources, a list of what no source gave, and personal notes kept in this browser. Real, cited data only. See [Bengaluru library data](docs/bengaluru-libraries.md).
 - **Online mode (optional):** sign in with an emailed code to sync your library across devices; curate recommendation lists and share them by link; recommend books to the community; see who's online, offline or disabled; message other readers and send them books. Off unless the site is connected to a Supabase project. See [Online mode](docs/online-mode.md).
 - **Settings:** light, dark or system theme, default shelf view, storage use, and clearing all data.
-- Works on phones and desktops, keyboard accessible, checked with axe in both themes.
+- Works on phones and desktops (bottom bar on phones), keyboard accessible, checked with axe in both themes. See [Design](docs/design.md) for the look and the tokens new screens should use.
 
 ## Where your data lives (read this)
 
