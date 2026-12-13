@@ -40,22 +40,14 @@ jobs:
             test-results
           retention-days: 7
 
-  deploy:
-    # Publishes the tested build to GitHub Pages on every push to main.
-    # Skipped while the repository is private (Pages needs a public repo on the free plan).
+  pages-build:
+    # Builds the tested app and uploads it for Pages. A separate job from the deploy, as in
+    # GitHub's own starter workflow: deploying in the same job as the upload sometimes ran
+    # before the artifact was visible ("No artifacts named github-pages were found").
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && github.event.repository.private == false
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -68,5 +60,22 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+  deploy:
+    # Publishes the tested build to GitHub Pages on every push to main.
+    # Skipped while the repository is private (Pages needs a public repo on the free plan).
+    needs: pages-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
