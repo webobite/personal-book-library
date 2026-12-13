@@ -126,7 +126,7 @@ test('shows a readable message when OpenStreetMap is busy', async ({ page }) => 
   );
   await page.goto('/#/libraries');
   await page.getByRole('button', { name: 'Refresh from OpenStreetMap' }).click();
-  await expect(page.getByText(/OpenStreetMap's server is busy/)).toBeVisible();
+  await expect(page.getByText(/OpenStreetMap's search servers are busy/)).toBeVisible();
 });
 
 const osmFixture = {
