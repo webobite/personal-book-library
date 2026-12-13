@@ -34,6 +34,32 @@ To run it:
 - **On GitHub:** Actions → **Refresh library data** → **Run workflow**. It commits the new file if anything changed and then starts CI, which tests and deploys it.
 - **Locally:** `node scripts/libraries/build-libraries.mjs` (needs internet). `--no-osm` rebuilds from `curated.json` alone, and refuses to run once OpenStreetMap data is in the file, so it can't drop it by accident.
 
+## Near me and open now
+
+- **Near me** asks the browser for the visitor's location, sorts pinned libraries by straight-line distance and draws a blue dot. The location stays in the page's memory: it isn't saved or sent anywhere.
+- **Open now** reads OpenStreetMap-style `opening_hours` (`src/domain/opening-hours.ts`) in Bengaluru time (IST), wherever the visitor is. It understands day ranges and lists, several time ranges, `off`, `24/7`, `;` and `, ` rules, and skips `PH`/`SH` holiday rules. Anything else, including hours written as free text in the hand-gathered entries, counts as unknown and is hidden by the filter with a note saying how many.
+
+## Visited, favourites and corrections
+
+- **Favourite / Visited** buttons on each library page; the **My libraries** filter on the map page. Kept in this browser (`library-marks:v1`), not sent anywhere.
+- **Suggest a correction** opens the GitHub issue form `.github/ISSUE_TEMPLATE/library-correction.yml` with the library filled in. The form requires a source link, so a correction can be checked before it goes into `curated.json`.
+
+## Discussion per library
+
+Each library page has a **Discussion** section backed by Supabase, using the same sign-in as online accounts.
+
+- Table and security rules: `supabase/migrations/20261214000100_library_comments.sql`. Anyone can read; signed-in users post as themselves (the database sets `user_id`); authors can delete, nobody can edit; at most 10 comments a minute per person; live updates through Supabase Realtime.
+- Code: `src/features/libraries/discussion/`. `backend.ts` is the interface, `supabase-backend.ts` the Supabase version, `library-discussion.tsx` the section.
+- Names on comments come from the user's display name, never their email. Until a backend is registered, the section says discussion isn't switched on yet.
+- To switch it on, register the backend once at start-up with the app's Supabase client:
+
+```ts
+import { registerDiscussionBackend } from '@/features/libraries/discussion/backend';
+import { createSupabaseDiscussionBackend, type SupabaseLike } from '@/features/libraries/discussion/supabase-backend';
+
+registerDiscussionBackend(createSupabaseDiscussionBackend(supabase as unknown as SupabaseLike, { signInHref: '#/sign-in' }));
+```
+
 ## Licences
 
 - OpenStreetMap data and map tiles: © OpenStreetMap contributors, [Open Database Licence (ODbL 1.0)](https://www.openstreetmap.org/copyright). The attribution shows on the map and in the data file. Tiles come from `tile.openstreetmap.org` under the OSMF tile usage policy, which suits light use like this.

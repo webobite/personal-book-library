@@ -1,0 +1,54 @@
+name: Library correction
+description: Report wrong or missing details for a library on the Bengaluru Libraries map.
+title: "Library correction: "
+labels: ["library-data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep the map right. The map only shows real, cited information,
+        so please include a link where the correct details can be checked.
+        Please don't include anyone's personal phone number or email.
+  - type: input
+    id: library
+    attributes:
+      label: Library
+      description: Name and id, filled in from the library page.
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Library page on the map
+  - type: dropdown
+    id: field
+    attributes:
+      label: What needs fixing?
+      options:
+        - Location on the map
+        - Street address
+        - Opening hours
+        - Website
+        - Who runs it
+        - Library type
+        - Area
+        - Description
+        - The library has closed or moved
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: The correct information
+      description: What should it say instead?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A link (the library's own site, an official page, OpenStreetMap or a news report) where this can be checked.
+      placeholder: https://
+    validations:
+      required: true
