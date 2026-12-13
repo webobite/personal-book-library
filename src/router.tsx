@@ -47,6 +47,8 @@ export const router = createHashRouter([
       { path: 'books/:bookId', lazy: async () => ({ Component: (await import('@/features/book-details/book-details-page')).BookDetailsPage }) },
       { path: 'books/:bookId/edit', lazy: form('edit') },
       { path: 'notes', lazy: async () => ({ Component: (await import('@/features/notes/notes-page')).NotesPage }) },
+      { path: 'libraries', lazy: async () => ({ Component: (await import('@/features/libraries/libraries-page')).LibrariesPage }) },
+      { path: 'libraries/:libraryId', lazy: async () => ({ Component: (await import('@/features/libraries/library-page')).LibraryPage }) },
       { path: 'settings', lazy: async () => ({ Component: (await import('@/features/settings/settings-page')).SettingsPage }) },
       { path: '*', element: <NotFoundPage /> },
     ],

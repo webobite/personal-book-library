@@ -39,6 +39,11 @@ async function expectNoSeriousViolations(page: Page) {
   expect(report, `on ${page.url()}`).toEqual([]);
 }
 
+// Map tiles come from openstreetmap.org; tests don't need them, so skip the download.
+test.beforeEach(async ({ page }) => {
+  await page.route("https://tile.openstreetmap.org/**", (route) => route.abort());
+});
+
 async function seed(page: Page) {
   await page.goto("/#/books/new");
   await page.getByLabel("Title").fill("Make It Stick");
@@ -75,6 +80,9 @@ for (const theme of ["light", "dark"] as const) {
       "/#/notes",
       "/#/settings",
       "/#/books/new",
+      "/#/libraries",
+      "/#/libraries/mythic-society-library",
+      "/#/libraries/state-central-library",
     ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -99,6 +107,8 @@ test("the main screens fit a phone screen without sideways scrolling", async ({
     "/#/notes",
     "/#/settings",
     "/#/books/new",
+    "/#/libraries",
+    "/#/libraries/mythic-society-library",
   ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

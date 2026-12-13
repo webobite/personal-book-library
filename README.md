@@ -14,6 +14,7 @@ A local-first web app for keeping track of the physical books, eBooks and audiob
 - **Search, filter and sort:** search by title, author or ISBN; filter by status, format, genre and favourites; sort by recently added, recently updated, title, author, rating or recently completed.
 - **Notes and quotes:** on every book, with an optional page or time, plus a Notes page that searches across all books.
 - **Backup and restore:** export everything to a JSON file (cover images included); restore with a validated preview, then merge or replace.
+- **Bengaluru Libraries (prototype):** a map of libraries in Bengaluru with search and area and type filters, and a page per library with its sources, a list of what no source gave, and personal notes kept in this browser. Real, cited data only. See [Bengaluru library data](docs/bengaluru-libraries.md).
 - **Settings:** light, dark or system theme, default shelf view, storage use, and clearing all data.
 - Works on phones and desktops, keyboard accessible, checked with axe in both themes.
 
@@ -50,6 +51,7 @@ npm run dev        # http://localhost:5173
 - [Architecture](docs/architecture.md): layers, folder structure and design decisions
 - [Database](docs/database.md): IndexedDB tables, indexes and how to change the schema safely
 - [Backup and restore](docs/backup-and-restore.md): how to back up, restore and move your library, and the file format
+- [Bengaluru library data](docs/bengaluru-libraries.md): where the map data comes from, the no-guessing rule, and how to refresh it from OpenStreetMap
 - [Building and deploying](docs/deployment.md): build output, GitHub Pages and other hosts
 
 ## Tests

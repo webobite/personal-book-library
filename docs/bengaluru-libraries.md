@@ -1,0 +1,44 @@
+# Bengaluru library data
+
+The **Bengaluru Libraries** page (`#/libraries`) is stage 1 of the "Readers of Bengaluru" idea: a 2D map of the city's libraries with a page for each one. It has no server and no accounts. Personal notes on a library page stay in the browser's `localStorage` and are not part of backups yet.
+
+## The rule: real data only
+
+Every value in the data file comes from a named source. Nothing is guessed or filled in.
+
+- A field that no source gives is `null`, and the library gets a `missing` entry that says which field and why. The library page shows these under **Missing information**.
+- A library is pinned on the map only when a source gives its exact coordinates. Libraries known only by area or landmark are listed under **Not on the map yet**.
+- `fieldSources` records where coordinates (and any field filled from OpenStreetMap) came from.
+- Facts from articles are summarised in our own words, with a link to each article.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `public/data/bengaluru-libraries.json` | The data the app loads. Generated; don't edit by hand. |
+| `scripts/libraries/curated.json` | Hand-gathered libraries with their sources. Edit this to add or correct one. |
+| `scripts/libraries/lib.mjs` | Pure helpers: OpenStreetMap parsing, merging, missing-field notes. Tested in `tests/libraries.test.ts`. |
+| `scripts/libraries/build-libraries.mjs` | Builds the data file. |
+| `.github/workflows/refresh-library-data.yml` | Runs the build with OpenStreetMap from GitHub Actions. |
+
+## Refreshing from OpenStreetMap
+
+OpenStreetMap is the main source for locations. The build asks the public Overpass API once for every object tagged `amenity=library` inside the box 12.8–13.2 N, 77.4–77.85 E (Bengaluru Urban) and keeps only tags that exist: name, address parts, operator, opening hours and website.
+
+A curated library is merged with an OpenStreetMap one only when exactly one OpenStreetMap library has the same normalised name. The merge fills only fields the curated entry lacks and keeps both sources.
+
+To run it:
+
+- **On GitHub:** Actions → **Refresh library data** → **Run workflow**. It commits the new file if anything changed and then starts CI, which tests and deploys it.
+- **Locally:** `node scripts/libraries/build-libraries.mjs` (needs internet). `--no-osm` rebuilds from `curated.json` alone, and refuses to run once OpenStreetMap data is in the file, so it can't drop it by accident.
+
+## Licences
+
+- OpenStreetMap data and map tiles: © OpenStreetMap contributors, [Open Database Licence (ODbL 1.0)](https://www.openstreetmap.org/copyright). The attribution shows on the map and in the data file. Tiles come from `tile.openstreetmap.org` under the OSMF tile usage policy, which suits light use like this.
+- Article facts are short summaries with links to the original pages.
+
+## Known gaps (Dec 2026)
+
+- The first build has 12 hand-gathered libraries; only The Mythic Society Library has published coordinates (from Wikipedia). The rest appear in the list until OpenStreetMap or another source gives exact locations.
+- The official Karnataka public library site and the OpenCity "Libraries in Karnataka" dataset (public domain list, CC BY 2020 map) could not be read from the build environment. They are good next sources, especially for the city's public library branches.
+- Pages whose date isn't shown (karnataka.com, bengaluru.com) may describe libraries that have moved or closed; their entries say so.

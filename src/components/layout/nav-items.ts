@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { BookMarked, BookOpen, CheckCircle2, LayoutDashboard, Library, NotebookPen, Settings } from 'lucide-react';
+import { BookMarked, BookOpen, CheckCircle2, LayoutDashboard, Library, MapPinned, NotebookPen, Settings } from 'lucide-react';
 
 export interface NavItem {
   to: string;
@@ -14,5 +14,6 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/want-to-read', label: 'Want to Read', icon: BookMarked },
   { to: '/completed', label: 'Completed', icon: CheckCircle2 },
   { to: '/notes', label: 'Notes', icon: NotebookPen },
+  { to: '/libraries', label: 'Bengaluru Libraries', icon: MapPinned },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];

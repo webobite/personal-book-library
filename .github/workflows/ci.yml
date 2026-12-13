@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Lets the "Refresh library data" workflow rebuild and redeploy after it commits new data
+  # (a push made with the workflow token does not start other workflows by itself).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -40,7 +43,7 @@ jobs:
   deploy:
     # Publishes the tested build to GitHub Pages on every push to main.
     # Skipped while the repository is private (Pages needs a public repo on the free plan).
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && github.event.repository.private == false
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 10

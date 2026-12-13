@@ -1,0 +1,248 @@
+{
+  "_readme": "Hand-gathered Bengaluru libraries. Every value comes from the listed sources, written in our own words. A field the sources do not give stays null; build-libraries.mjs turns each null into a visible 'missing' note. Never fill a field with a guess.",
+  "sources": {
+    "dh-guide-2022": {
+      "label": "Deccan Herald, \"A guide to Bengaluru's public libraries\" (17 Feb 2022)",
+      "url": "https://www.deccanherald.com/india/karnataka/bengaluru/a-guide-to-bengaluru-s-public-libraries-1082687.html"
+    },
+    "dh-new-libraries-2025": {
+      "label": "Deccan Herald, \"Reading thriving: B'luru gets two new libraries\" (3 Sep 2025)",
+      "url": "https://www.deccanherald.com/india/karnataka/bengaluru/reading-thriving-b-luru-gets-two-new-libraries-3709238"
+    },
+    "citizen-matters-2020": {
+      "label": "Citizen Matters, \"Bengaluru's Library System: Long way to go\" (8 Feb 2020)",
+      "url": "https://citizenmatters.in/bengaluru-public-libraries-funding-cess-legislation-42532"
+    },
+    "karnataka-com": {
+      "label": "karnataka.com, \"Libraries in Bangalore\" (page date not shown)",
+      "url": "https://www.karnataka.com/bangalore/libraries-in-bangalore/"
+    },
+    "bengaluru-com": {
+      "label": "bengaluru.com, \"Temples of Knowledge: best public libraries of Bengaluru\" (page date not shown)",
+      "url": "https://bengaluru.com/best-public-libraries-of-bengaluru/"
+    },
+    "wikipedia-daly-hall": {
+      "label": "Wikipedia, \"Daly Memorial Hall\"",
+      "url": "https://en.wikipedia.org/wiki/Daly_Memorial_Hall"
+    },
+    "wikipedia-iiwc": {
+      "label": "Wikipedia, \"The Indian Institute of World Culture\"",
+      "url": "https://en.wikipedia.org/wiki/The_Indian_Institute_of_World_Culture"
+    }
+  },
+  "retrieved": "2026-12-14",
+  "libraries": [
+    {
+      "id": "state-central-library",
+      "name": "State Central Library",
+      "type": "public",
+      "area": "Cubbon Park",
+      "address": "Seshadri Memorial Hall, Cubbon Park, Bengaluru",
+      "landmark": "Under 500 m from Vidhana Soudha metro station",
+      "lat": null,
+      "lng": null,
+      "operator": "Government of Karnataka",
+      "openingHours": "8 am to 8 pm, closed Mondays and holidays (as reported by bengaluru.com)",
+      "website": null,
+      "description": "The city's largest public library, opened in 1915 and housed in Seshadri Memorial Hall. It has been reference-only since 1986, so books are read on site and not lent. Sources put the collection at 2.5 to 3 lakh books plus about 300 periodicals.",
+      "sources": [
+        "dh-guide-2022",
+        "bengaluru-com",
+        "karnataka-com",
+        "citizen-matters-2020"
+      ]
+    },
+    {
+      "id": "indira-priyadarshini-childrens-library",
+      "name": "Indira Priyadarshini State Children's Library",
+      "type": "children",
+      "area": "Cubbon Park",
+      "address": null,
+      "landmark": "Cubbon Park, under 500 m from Vidhana Soudha metro station",
+      "lat": null,
+      "lng": null,
+      "operator": null,
+      "openingHours": null,
+      "website": null,
+      "description": "A state children's library. Membership is for under-18s only, Rs 100 for life, and members can borrow 3 books for 15 days (figures from 2022).",
+      "sources": [
+        "dh-guide-2022"
+      ]
+    },
+    {
+      "id": "city-central-library-jayanagar",
+      "name": "City Central Library, Jayanagar",
+      "type": "public",
+      "area": "Jayanagar",
+      "address": null,
+      "landmark": "Across from South End Circle metro station",
+      "lat": null,
+      "lng": null,
+      "operator": null,
+      "openingHours": null,
+      "website": null,
+      "description": "Set up in 1968. In 2022 it had about 38,700 members and 1.63 lakh books on two floors, including Kannada, Tamil and Telugu titles and competitive exam guides. Life membership was Rs 200; members borrow 3 books for 15 days.",
+      "sources": [
+        "dh-guide-2022",
+        "karnataka-com"
+      ]
+    },
+    {
+      "id": "city-central-library-hampinagar",
+      "name": "City Central Library, Hampinagar",
+      "type": "public",
+      "area": "Hampinagar",
+      "address": null,
+      "landmark": "Under 500 m from Attiguppe metro station",
+      "lat": null,
+      "lng": null,
+      "operator": null,
+      "openingHours": null,
+      "website": null,
+      "description": "Opened in 2003. In 2022 it had about 11,800 members and 95,500 books on three floors. Life membership was Rs 210; members borrow one book for 15 days.",
+      "sources": [
+        "dh-guide-2022"
+      ]
+    },
+    {
+      "id": "city-central-library-rpc-layout",
+      "name": "City Central Library, RPC Layout (West Zone main branch)",
+      "type": "public",
+      "area": "RPC Layout, Vijayanagar",
+      "address": null,
+      "landmark": null,
+      "lat": null,
+      "lng": null,
+      "operator": "Karnataka Department of Public Libraries",
+      "openingHours": null,
+      "website": null,
+      "description": "The main branch of the public library system's West Zone. In 2020 it had 11,940 members and 800 to 1,200 visitors a day, mostly civil services aspirants.",
+      "sources": [
+        "citizen-matters-2020"
+      ]
+    },
+    {
+      "id": "mythic-society-library",
+      "name": "The Mythic Society Library",
+      "type": "research",
+      "area": "Nrupatunga Road",
+      "address": "Daly Memorial Hall, Nrupatunga Road, Bengaluru",
+      "landmark": null,
+      "lat": 12.9713278,
+      "lng": 77.5869472,
+      "coordinatesSource": "wikipedia-daly-hall",
+      "operator": "The Mythic Society",
+      "openingHours": null,
+      "website": null,
+      "description": "A reference library for researchers in Daly Memorial Hall, opened in 1917. It holds over 46,000 books in several languages. Lending stopped in the 1970s; staff fetch books from a catalogue search.",
+      "sources": [
+        "bengaluru-com",
+        "wikipedia-daly-hall"
+      ]
+    },
+    {
+      "id": "iiwc-library",
+      "name": "Indian Institute of World Culture Library",
+      "type": "cultural",
+      "area": "Basavanagudi",
+      "address": "B P Wadia Road, Basavanagudi, Bengaluru",
+      "landmark": "Opposite M N Krishna Rao Park",
+      "lat": null,
+      "lng": null,
+      "operator": "Indian Institute of World Culture",
+      "openingHours": null,
+      "website": null,
+      "description": "Opened in 1947 and open to members and non-members. Sources give 40,000 to 45,000 books, mostly English with some Kannada, a children's library from 1955 and a magazine section.",
+      "sources": [
+        "bengaluru-com",
+        "wikipedia-iiwc",
+        "karnataka-com"
+      ]
+    },
+    {
+      "id": "eloor-library",
+      "name": "Eloor Library",
+      "type": "lending",
+      "area": "Infantry Road",
+      "address": null,
+      "landmark": null,
+      "lat": null,
+      "lng": null,
+      "operator": null,
+      "openingHours": null,
+      "website": null,
+      "description": "A lending library started in 1988, described as holding over 1.5 lakh books across many genres. The source page is undated, so whether it still runs at this address was not checked.",
+      "sources": [
+        "karnataka-com"
+      ]
+    },
+    {
+      "id": "british-council-library",
+      "name": "British Council Library",
+      "type": null,
+      "area": "Kasturba Cross Road",
+      "address": null,
+      "landmark": null,
+      "lat": null,
+      "lng": null,
+      "operator": "British Council",
+      "openingHours": null,
+      "website": null,
+      "description": "Described as holding over 20,000 books, DVDs, newspapers, e-books and journals, with study areas. The source page is undated, so its current status was not checked.",
+      "sources": [
+        "karnataka-com"
+      ]
+    },
+    {
+      "id": "muslim-library",
+      "name": "Muslim Library",
+      "type": null,
+      "area": "Shivajinagar",
+      "address": null,
+      "landmark": null,
+      "lat": null,
+      "lng": null,
+      "operator": null,
+      "openingHours": null,
+      "website": null,
+      "description": "Founded in 1912, with over 30,000 volumes in Urdu, English, Farsi and Arabic, including rare manuscripts. Used by research students. The source page is undated.",
+      "sources": [
+        "karnataka-com"
+      ]
+    },
+    {
+      "id": "blr-reads",
+      "name": "Blr Reads",
+      "type": "research",
+      "area": "Church Street",
+      "address": "Blr Design Centre, Church Street, Bengaluru",
+      "landmark": null,
+      "lat": null,
+      "lng": null,
+      "operator": "MOD Foundation",
+      "openingHours": null,
+      "website": null,
+      "description": "A reference library on urban design and Bengaluru's culture, opened in 2025.",
+      "sources": [
+        "dh-new-libraries-2025"
+      ]
+    },
+    {
+      "id": "bic-childrens-library",
+      "name": "Children's lending library at Bangalore International Centre",
+      "type": "children",
+      "area": "Domlur",
+      "address": "Bangalore International Centre, Domlur, Bengaluru",
+      "landmark": null,
+      "lat": null,
+      "lng": null,
+      "operator": "Bangalore International Centre",
+      "openingHours": null,
+      "website": null,
+      "description": "A pop-up children's lending library called \"Around the World in 50 Sundays\", opened in 2025 and supported by Doorbeen, an initiative of the HT Parekh Foundation. As a pop-up it may not run every day.",
+      "sources": [
+        "dh-new-libraries-2025"
+      ]
+    }
+  ]
+}

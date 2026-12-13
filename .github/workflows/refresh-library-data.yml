@@ -1,0 +1,46 @@
+name: Refresh library data
+
+# Run by hand from the Actions tab. It queries OpenStreetMap once for every
+# amenity=library in Bengaluru, merges the result with scripts/libraries/curated.json,
+# commits public/data/bengaluru-libraries.json, and then starts CI to test and deploy.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: refresh-library-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the data file with OpenStreetMap
+        run: node scripts/libraries/build-libraries.mjs
+      - name: Commit if it changed
+        id: commit
+        run: |
+          if git diff --quiet -- public/data/bengaluru-libraries.json; then
+            echo "No change in library data."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/bengaluru-libraries.json
+          git commit -m "Refresh Bengaluru library data from OpenStreetMap"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Test and deploy the new data
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref main
