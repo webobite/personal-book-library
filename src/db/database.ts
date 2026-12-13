@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Book, BookCover, BookNote, ReadingActivity, SettingRow } from '@/domain/types';
+import type { Book, BookCover, BookNote, ReadingActivity, SettingRow, SyncMetaRow, SyncShadowRow } from '@/domain/types';
 
 export const DB_NAME = 'personal-book-library';
 
@@ -20,6 +20,10 @@ export class LibraryDatabase extends Dexie {
   readingActivity!: EntityTable<ReadingActivity, 'id'>;
   bookCovers!: EntityTable<BookCover, 'id'>;
   settings!: EntityTable<SettingRow, 'key'>;
+  /** Online mode only: the version of each row the account last agreed on. */
+  syncShadow!: EntityTable<SyncShadowRow, 'key'>;
+  /** Online mode only: which account this browser's library belongs to, and the sync position. */
+  syncMeta!: EntityTable<SyncMetaRow, 'key'>;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -32,6 +36,17 @@ export class LibraryDatabase extends Dexie {
       readingActivity: 'id, bookId, at, [bookId+at]',
       bookCovers: 'id, bookId',
       settings: 'key',
+    });
+
+    // v2: online mode. Two bookkeeping tables; library tables are unchanged, so no upgrade step.
+    this.version(2).stores({
+      books: 'id, &isbn, status, format, createdAt, updatedAt',
+      bookNotes: 'id, bookId, kind, updatedAt',
+      readingActivity: 'id, bookId, at, [bookId+at]',
+      bookCovers: 'id, bookId',
+      settings: 'key',
+      syncShadow: 'key, collection',
+      syncMeta: 'key',
     });
   }
 }

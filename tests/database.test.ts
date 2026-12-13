@@ -1,7 +1,8 @@
 // @vitest-environment node
 // Node's own Blob survives structured cloning into fake-indexeddb; jsdom's does not.
 import { afterEach, describe, expect, it } from 'vitest';
-import type { LibraryDatabase } from '@/db/database';
+import Dexie from 'dexie';
+import { LibraryDatabase } from '@/db/database';
 import { createTestDb, makeBook } from './helpers';
 
 let testDb: LibraryDatabase;
@@ -10,14 +11,35 @@ afterEach(async () => {
   await testDb?.delete();
 });
 
-describe('LibraryDatabase v1', () => {
-  it('opens with the five expected tables', async () => {
+describe('LibraryDatabase', () => {
+  it('opens at version 2 with the library tables and the two sync tables', async () => {
     testDb = createTestDb();
     await testDb.open();
-    expect(testDb.verno).toBe(1);
+    expect(testDb.verno).toBe(2);
     expect(testDb.tables.map((t) => t.name).sort()).toEqual(
-      ['bookCovers', 'bookNotes', 'books', 'readingActivity', 'settings'].sort(),
+      ['bookCovers', 'bookNotes', 'books', 'readingActivity', 'settings', 'syncMeta', 'syncShadow'].sort(),
     );
+  });
+
+  it('upgrades a version 1 library to version 2 without touching the books', async () => {
+    const name = `upgrade-${crypto.randomUUID()}`;
+    const v1 = new Dexie(name);
+    v1.version(1).stores({
+      books: 'id, &isbn, status, format, createdAt, updatedAt',
+      bookNotes: 'id, bookId, kind, updatedAt',
+      readingActivity: 'id, bookId, at, [bookId+at]',
+      bookCovers: 'id, bookId',
+      settings: 'key',
+    });
+    const book = makeBook({ title: 'From version 1', isbn: '9780306406157' });
+    await v1.table('books').add(book);
+    v1.close();
+
+    testDb = new LibraryDatabase(name);
+    await testDb.open();
+    expect(testDb.verno).toBe(2);
+    expect(await testDb.books.get(book.id)).toEqual(book);
+    expect(await testDb.syncShadow.count()).toBe(0);
   });
 
   it('allows many books without an ISBN', async () => {

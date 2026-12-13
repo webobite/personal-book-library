@@ -112,3 +112,29 @@ export const DEFAULT_SETTINGS: SettingsMap = {
   defaultView: 'grid',
   lastBackupAt: '',
 };
+
+/** The library tables that online mode keeps in step with the account. */
+export const SYNC_COLLECTIONS = ['books', 'bookCovers', 'bookNotes', 'readingActivity'] as const;
+export type SyncCollection = (typeof SYNC_COLLECTIONS)[number];
+
+export interface SyncShadowRow {
+  /** `${collection}:${id}` */
+  key: string;
+  collection: SyncCollection;
+  id: string;
+  /** The row's version (its last-changed time) when it last matched the account. */
+  version: string;
+}
+
+export interface SyncState {
+  /** The account this browser's library belongs to. Unset until someone signs in and agrees. */
+  ownerId?: string;
+  /** Server time of the newest change this browser has fetched. */
+  cursor?: string;
+  lastSyncedAt?: string;
+}
+
+export interface SyncMetaRow {
+  key: 'state';
+  value: SyncState;
+}
