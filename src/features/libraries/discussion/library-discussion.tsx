@@ -147,7 +147,7 @@ function Thread({ backend, libraryId }: { backend: DiscussionBackend; libraryId:
 export function LibraryDiscussion({ libraryId }: { libraryId: string }) {
   const backend = useDiscussionBackend();
   return (
-    <section aria-labelledby="discussion" className="rounded-xl border bg-card p-5">
+    <section aria-labelledby="discussion" className="rounded-lg border bg-card shadow-[var(--shadow-paper)] p-5">
       <h2 id="discussion" className="mb-3 flex items-center gap-2 font-semibold">
         <MessagesSquare className="size-4" aria-hidden /> Discussion
       </h2>

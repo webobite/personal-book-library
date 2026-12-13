@@ -75,7 +75,7 @@ function MarkButtons({ libraryId }: { libraryId: string }) {
 
 function SuggestCorrection({ lib }: { lib: Library }) {
   return (
-    <section aria-labelledby="correction" className="rounded-xl border bg-card p-5 text-sm">
+    <section aria-labelledby="correction" className="rounded-lg border bg-card shadow-[var(--shadow-paper)] p-5 text-sm">
       <h2 id="correction" className="mb-1 flex items-center gap-2 font-semibold">
         <PencilLine className="size-4" aria-hidden /> Something wrong or missing?
       </h2>
@@ -94,7 +94,7 @@ function SuggestCorrection({ lib }: { lib: Library }) {
 function LocalNotes({ libraryId }: { libraryId: string }) {
   const [text, setText] = useState(() => readLibraryNotes(libraryId));
   return (
-    <section aria-labelledby="my-notes" className="rounded-xl border bg-card p-5">
+    <section aria-labelledby="my-notes" className="rounded-lg border bg-card shadow-[var(--shadow-paper)] p-5">
       <h2 id="my-notes" className="font-semibold">
         My notes
       </h2>
@@ -145,7 +145,7 @@ function LibraryDetails({ lib }: { lib: Library }) {
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="grid gap-6">
           {lib.description && <p className="leading-relaxed">{lib.description}</p>}
-          <dl className="grid gap-4 rounded-xl border bg-card p-5 sm:grid-cols-2">
+          <dl className="grid gap-4 rounded-lg border bg-card shadow-[var(--shadow-paper)] p-5 sm:grid-cols-2">
             <Fact label="Address" value={lib.address} />
             <Fact label="Landmark" value={lib.landmark ?? 'None given'} />
             <Fact label="Who runs it" value={lib.operator} />
@@ -167,7 +167,7 @@ function LibraryDetails({ lib }: { lib: Library }) {
           </dl>
 
           {lib.missing.length > 0 && (
-            <section aria-labelledby="missing" className="rounded-xl border border-dashed p-5">
+            <section aria-labelledby="missing" className="rounded-lg border border-dashed p-5">
               <h2 id="missing" className="mb-2 flex items-center gap-2 font-semibold">
                 <Info className="size-4" aria-hidden /> Missing information
               </h2>
@@ -205,9 +205,9 @@ function LibraryDetails({ lib }: { lib: Library }) {
 
         <aside>
           {hasLocation(lib) ? (
-            <LibraryMap libraries={[lib]} zoom={16} label={`Map showing ${lib.name}`} className="isolate h-72 w-full overflow-hidden rounded-xl border" />
+            <LibraryMap libraries={[lib]} zoom={16} label={`Map showing ${lib.name}`} className="isolate h-72 w-full overflow-hidden rounded-lg border" />
           ) : (
-            <div className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
+            <div className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
               Not on the map yet: no source gave exact coordinates for this library.
             </div>
           )}

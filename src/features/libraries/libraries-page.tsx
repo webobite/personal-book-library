@@ -29,7 +29,7 @@ type Place = { lat: number; lng: number };
 function OpenBadge({ state }: { state: OpenState }) {
   if (state.status === 'open') {
     return (
-      <Badge className="bg-emerald-700 text-white">
+      <Badge variant="outline" className="border-status-reading/50 text-status-reading">
         <Clock aria-hidden /> {state.until ? `Open until ${state.until}` : 'Open now'}
       </Badge>
     );
@@ -58,8 +58,8 @@ function LibraryRow({
         <span className="min-w-0">
           <span className="flex items-center gap-1.5 font-medium">
             {lib.name}
-            {mark?.favourite && <Heart className="size-3.5 fill-current text-rose-600" aria-label="Favourite" role="img" />}
-            {mark?.visitedOn && <Check className="size-3.5 text-emerald-700" aria-label="Visited" role="img" />}
+            {mark?.favourite && <Heart className="size-3.5 fill-brand text-brand" aria-label="Favourite" role="img" />}
+            {mark?.visitedOn && <Check className="size-3.5 text-status-reading" aria-label="Visited" role="img" />}
           </span>
           <span className="block text-sm text-muted-foreground">
             {[
@@ -122,7 +122,7 @@ function locate(): Promise<Place> {
 function AboutData({ data }: { data: LibraryDataset }) {
   const pinned = data.libraries.filter(hasLocation).length;
   return (
-    <section aria-labelledby="about-data" className="mt-10 rounded-xl border bg-card p-5 text-sm">
+    <section aria-labelledby="about-data" className="mt-10 rounded-lg border bg-card shadow-[var(--shadow-paper)] p-5 text-sm">
       <h2 id="about-data" className="mb-2 font-semibold">
         About this data
       </h2>
@@ -178,7 +178,7 @@ function RefreshPanel({ data }: { data: LibraryDataset }) {
   return (
     <section
       aria-labelledby="refresh-heading"
-      className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm"
+      className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card shadow-[var(--shadow-paper)] px-4 py-3 text-sm"
     >
       <div className="min-w-0 flex-1">
         <h2 id="refresh-heading" className="font-medium">

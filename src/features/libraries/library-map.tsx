@@ -10,9 +10,13 @@ function escapeHtml(text: string) {
   return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
+function cssColour(name: string, fallback: string) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+}
+
 function markerColour() {
-  const value = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
-  return value || '#2f4a7a';
+  return cssColour('--primary', '#2f4a7a');
 }
 
 /**
@@ -84,9 +88,9 @@ export function LibraryMap({
     if (!you) return;
     L.circleMarker([you.lat, you.lng], {
       radius: 7,
-      color: '#ffffff',
+      color: cssColour('--card', '#ffffff'),
       weight: 3,
-      fillColor: '#2563eb',
+      fillColor: cssColour('--status-want', '#2f6f86'),
       fillOpacity: 1,
       interactive: false,
       className: 'library-map-you',
@@ -100,7 +104,7 @@ export function LibraryMap({
       role="region"
       aria-label={label}
       data-testid="library-map"
-      className={className ?? 'isolate h-[22rem] w-full overflow-hidden rounded-xl border sm:h-[28rem]'}
+      className={className ?? 'isolate h-[22rem] w-full overflow-hidden rounded-lg border shadow-[var(--shadow-paper)] sm:h-[28rem]'}
     />
   );
 }
