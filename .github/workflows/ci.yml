@@ -25,6 +25,9 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Show the page at each E2E failure
+        if: failure()
+        run: find test-results -name error-context.md -print -exec cat {} \; || true
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
