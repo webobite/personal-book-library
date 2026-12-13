@@ -1,8 +1,14 @@
 import { expect, test } from '@playwright/test';
 
+/**
+ * Below the md breakpoint (768px) the main navigation sits in a menu sheet.
+ * Decide from the viewport, not from whether the button happens to be on screen yet:
+ * right after a navigation the page may not have rendered, and the menu would stay shut.
+ */
 async function openMenuIfMobile(page: import('@playwright/test').Page) {
-  const menu = page.getByRole('button', { name: 'Open menu' });
-  if (await menu.isVisible()) await menu.click();
+  if ((page.viewportSize()?.width ?? 1280) >= 768) return;
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
 }
 
 test('loads the dashboard with an empty-shelf prompt', async ({ page }) => {
