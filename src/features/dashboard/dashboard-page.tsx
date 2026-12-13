@@ -63,7 +63,7 @@ function QuickLog({ book }: { book: Book }) {
   }
 
   return (
-    <form onSubmit={save} className="flex items-center gap-2" noValidate>
+    <form onSubmit={save} className="flex flex-wrap items-center gap-x-2 gap-y-2" noValidate>
       <label className="text-sm text-muted-foreground" htmlFor={`quick-${book.id}`}>
         On page
       </label>

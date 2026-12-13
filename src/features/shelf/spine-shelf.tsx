@@ -25,11 +25,13 @@ export function SpineShelf({ books, label }: { books: Book[]; label: string }) {
       {books.map((book) => {
         const cloth = clothFor(book.title);
         const author = book.authors[0] ?? '';
+        const names = author.split(' ');
+        const surname = names.pop() ?? '';
+        const forenames = names.join(' ');
         return (
           <li key={book.id} className="flex h-60 items-end border-b-[7px] border-shelf px-[1.5px] sm:h-64">
             <Link
               to={`/books/${book.id}`}
-              aria-label={`${book.title}${author ? ` by ${author}` : ''}, ${STATUS_LABELS[book.status]}`}
               title={`${book.title}${author ? ` · ${author}` : ''}`}
               className="book-object group/spine relative flex flex-col items-center justify-between overflow-hidden py-3 transition-transform duration-300 ease-[var(--ease-out)] hover:-translate-y-2 focus-visible:-translate-y-2"
               style={{ width: spineWidth(book), height: `${spineHeight(book)}%`, background: cloth.bg, color: cloth.ink }}
@@ -38,9 +40,12 @@ export function SpineShelf({ books, label }: { books: Book[]; label: string }) {
               <span className="line-clamp-2 max-h-[78%] font-serif text-[0.8125rem] leading-tight [writing-mode:vertical-rl]">
                 {book.title}
               </span>
-              <span className="text-[0.5625rem] font-semibold tracking-[0.1em] uppercase opacity-80 [writing-mode:vertical-rl] max-h-[18%] overflow-hidden">
-                {author.split(' ').slice(-1)[0]}
+              {/* The link's name reads "Title by Author, Status"; only the title and surname are printed on the spine. */}
+              {author && <span className="sr-only"> by {forenames ? `${forenames} ` : ''}</span>}
+              <span className="max-h-[18%] overflow-hidden text-[0.5625rem] font-semibold tracking-[0.1em] uppercase opacity-80 [writing-mode:vertical-rl]">
+                {surname}
               </span>
+              <span className="sr-only">, {STATUS_LABELS[book.status]}</span>
               {book.favourite && <span className="absolute top-0 right-1 h-3 w-1.5 bg-brand" aria-hidden />}
             </Link>
           </li>

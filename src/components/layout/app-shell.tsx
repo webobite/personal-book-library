@@ -137,9 +137,19 @@ function TabLink({ item }: { item: NavItem }) {
   );
 }
 
+/**
+ * The bottom bar shows on top-level screens only. Book pages, forms and single
+ * library pages are focused tasks with their own Back and Save actions, so the
+ * bar steps aside there and gives the content the full height.
+ */
+function showsTabBar(pathname: string): boolean {
+  return !/^\/(books\/|libraries\/)/.test(pathname);
+}
+
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const tabBar = showsTabBar(location.pathname);
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[16rem_1fr]">
@@ -185,14 +195,18 @@ export function AppShell() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl px-4 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] outline-none sm:px-6 md:pb-10 lg:px-10 lg:pt-10"
+        data-tab-bar={tabBar || undefined}
+        className={cn(
+          'mx-auto w-full max-w-6xl px-4 pt-6 pb-[calc(2.5rem+env(safe-area-inset-bottom))] outline-none sm:px-6 md:pb-10 lg:px-10 lg:pt-10',
+          tabBar && 'max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom))]',
+        )}
       >
         {/* Keyed on the path so each screen arrives with a short settle, not a hard cut. */}
         <div key={location.pathname} className="page-enter">
           <Outlet />
         </div>
       </main>
-      <TabBar />
+      {tabBar && <TabBar />}
     </div>
   );
 }
