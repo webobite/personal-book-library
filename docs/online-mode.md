@@ -104,7 +104,7 @@ never notes, progress or uploaded covers.
   20 recommendations a day, 30 messages a minute. Blocked or disabled readers can't send messages.
 - **Deleting an account** removes the sign-in and, through cascades, every row and cover it owns.
 - **Content Security Policy** in the built page: scripts only from the site, network calls only to the site, the
-  configured Supabase project and the OpenStreetMap service the libraries page uses, no plugins, no framing of forms.
+  configured Supabase project and the OpenStreetMap service the libraries page uses, no plugins, and forms may only submit to the site.
   Add a host to `CONNECT_HOSTS` in `vite.config.ts` when a feature needs a new one.
 - **Tests:** `npm run test:db` applies the migration to a throwaway Postgres and runs about 100 checks of who can read and
   change what (other users' libraries, lists, messages, admin actions, anonymous access). CI runs it on every push.
