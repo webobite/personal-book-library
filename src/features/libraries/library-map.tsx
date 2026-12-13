@@ -24,15 +24,19 @@ export function LibraryMap({
   label,
   zoom,
   className,
+  you,
 }: {
   libraries: Library[];
   label: string;
   zoom?: number;
   className?: string;
+  /** The visitor's own position, drawn as a separate dot. Never stored or sent anywhere. */
+  you?: { lat: number; lng: number } | null;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
+  const youRef = useRef<L.LayerGroup | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -43,10 +47,12 @@ export function LibraryMap({
     }).addTo(map);
     mapRef.current = map;
     layerRef.current = L.layerGroup().addTo(map);
+    youRef.current = L.layerGroup().addTo(map);
     return () => {
       map.remove();
       mapRef.current = null;
       layerRef.current = null;
+      youRef.current = null;
     };
   }, [zoom]);
 
@@ -69,6 +75,24 @@ export function LibraryMap({
     if (pinned.length === 1 && only) map.setView([only.lat, only.lng], zoom ?? 15);
     else if (pinned.length > 1) map.fitBounds(L.latLngBounds(pinned.map((l) => [l.lat, l.lng] as L.LatLngTuple)), { padding: [24, 24], maxZoom: 15 });
   }, [libraries, zoom]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const layer = youRef.current;
+    if (!map || !layer) return;
+    layer.clearLayers();
+    if (!you) return;
+    L.circleMarker([you.lat, you.lng], {
+      radius: 7,
+      color: '#ffffff',
+      weight: 3,
+      fillColor: '#2563eb',
+      fillOpacity: 1,
+      interactive: false,
+      className: 'library-map-you',
+    }).addTo(layer);
+    map.setView([you.lat, you.lng], Math.max(map.getZoom(), 13));
+  }, [you]);
 
   return (
     <div

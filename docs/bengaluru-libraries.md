@@ -34,6 +34,11 @@ To run it:
 - **On GitHub:** Actions → **Refresh library data** → **Run workflow**. It commits the new file if anything changed and then starts CI, which tests and deploys it.
 - **Locally:** `node scripts/libraries/build-libraries.mjs` (needs internet). `--no-osm` rebuilds from `curated.json` alone, and refuses to run once OpenStreetMap data is in the file, so it can't drop it by accident.
 
+## Near me and open now
+
+- **Near me** asks the browser for the visitor's location, sorts pinned libraries by straight-line distance and draws a blue dot. The location stays in the page's memory: it isn't saved or sent anywhere.
+- **Open now** reads OpenStreetMap-style `opening_hours` (`src/domain/opening-hours.ts`) in Bengaluru time (IST), wherever the visitor is. It understands day ranges and lists, several time ranges, `off`, `24/7`, `;` and `, ` rules, and skips `PH`/`SH` holiday rules. Anything else, including hours written as free text in the hand-gathered entries, counts as unknown and is hidden by the filter with a note saying how many.
+
 ## Licences
 
 - OpenStreetMap data and map tiles: © OpenStreetMap contributors, [Open Database Licence (ODbL 1.0)](https://www.openstreetmap.org/copyright). The attribution shows on the map and in the data file. Tiles come from `tile.openstreetmap.org` under the OSMF tile usage policy, which suits light use like this.

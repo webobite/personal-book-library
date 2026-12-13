@@ -1,5 +1,5 @@
-import { MapPin, MapPinOff, RefreshCw, Search, SearchX } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Clock, LocateFixed, MapPin, MapPinOff, RefreshCw, Search, SearchX } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/states';
@@ -19,10 +19,25 @@ import {
   type TypeFilter,
 } from '@/domain/libraries';
 import { clearRefreshedLibraries, refreshLibrariesFromOsm } from '@/data/libraries';
+import { distanceKm, formatDistance, openState, type OpenState } from '@/domain/opening-hours';
 import { useLibraryDataset } from '@/hooks/use-library-dataset';
 import { LibraryMap } from './library-map';
 
-function LibraryRow({ lib }: { lib: Library }) {
+type Place = { lat: number; lng: number };
+
+function OpenBadge({ state }: { state: OpenState }) {
+  if (state.status === 'open') {
+    return (
+      <Badge className="bg-emerald-700 text-white">
+        <Clock aria-hidden /> {state.until ? `Open until ${state.until}` : 'Open now'}
+      </Badge>
+    );
+  }
+  if (state.status === 'closed') return <Badge variant="outline">Closed now</Badge>;
+  return null;
+}
+
+function LibraryRow({ lib, open, distance }: { lib: Library; open: OpenState; distance: number | null }) {
   return (
     <li>
       <Link
@@ -32,21 +47,61 @@ function LibraryRow({ lib }: { lib: Library }) {
         <span className="min-w-0">
           <span className="block font-medium">{lib.name}</span>
           <span className="block text-sm text-muted-foreground">
-            {[lib.area ?? 'Area not given', lib.type ? LIBRARY_TYPE_LABELS[lib.type] : 'Type not given'].join(' · ')}
+            {[
+              distance !== null ? formatDistance(distance) : null,
+              lib.area ?? 'Area not given',
+              lib.type ? LIBRARY_TYPE_LABELS[lib.type] : 'Type not given',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </span>
         </span>
-        {hasLocation(lib) ? (
-          <Badge variant="secondary">
-            <MapPin aria-hidden /> On map
-          </Badge>
-        ) : (
-          <Badge variant="outline">
-            <MapPinOff aria-hidden /> No location yet
-          </Badge>
-        )}
+        <span className="flex shrink-0 flex-col items-end gap-1">
+          {hasLocation(lib) ? (
+            <Badge variant="secondary">
+              <MapPin aria-hidden /> On map
+            </Badge>
+          ) : (
+            <Badge variant="outline">
+              <MapPinOff aria-hidden /> No location yet
+            </Badge>
+          )}
+          <OpenBadge state={open} />
+        </span>
       </Link>
     </li>
   );
+}
+
+/** The current time, updated every minute so "open now" stays right while the page is open. */
+function useNow(): Date {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
+
+function locate(): Promise<Place> {
+  return new Promise((resolve, reject) => {
+    if (!('geolocation' in navigator)) {
+      reject(new Error("This browser can't share your location."));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      (err) =>
+        reject(
+          new Error(
+            err.code === err.PERMISSION_DENIED
+              ? "Location wasn't shared, so the list can't be sorted by distance. You can allow it in your browser's site settings."
+              : "Couldn't find your location. Try again in a moment.",
+          ),
+        ),
+      { enableHighAccuracy: false, timeout: 15_000, maximumAge: 5 * 60_000 },
+    );
+  });
 }
 
 function AboutData({ data }: { data: LibraryDataset }) {
@@ -144,9 +199,34 @@ export function LibrariesPage() {
   const [search, setSearch] = useState('');
   const [type, setType] = useState<TypeFilter>('all');
   const [area, setArea] = useState('');
+  const [openNow, setOpenNow] = useState(false);
+  const [place, setPlace] = useState<Place | null>(null);
+  const [locating, setLocating] = useState(false);
+  const now = useNow();
 
   const all = state.status === 'ready' ? state.data.libraries : undefined;
-  const visible = useMemo(() => (all ? filterLibraries(all, { search, type, area }) : []), [all, search, type, area]);
+  const openStates = useMemo(() => new Map((all ?? []).map((l) => [l.id, openState(l.openingHours, now)])), [all, now]);
+  const matching = useMemo(() => (all ? filterLibraries(all, { search, type, area }) : []), [all, search, type, area]);
+  const visible = useMemo(
+    () => (openNow ? matching.filter((l) => openStates.get(l.id)?.status === 'open') : matching),
+    [matching, openNow, openStates],
+  );
+  const hoursUnknown = openNow ? matching.filter((l) => openStates.get(l.id)?.status === 'unknown').length : 0;
+
+  async function toggleNearMe() {
+    if (place) {
+      setPlace(null);
+      return;
+    }
+    setLocating(true);
+    try {
+      setPlace(await locate());
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't find your location.");
+    } finally {
+      setLocating(false);
+    }
+  }
   const areas = useMemo(() => (all ? distinctAreas(all) : []), [all]);
   const types = useMemo(() => (all ? typesPresent(all) : { types: [], hasUnknown: false }), [all]);
 
@@ -178,8 +258,13 @@ export function LibrariesPage() {
     );
   }
 
+  const distanceTo = (l: Library) => (place && hasLocation(l) ? distanceKm(place, l) : null);
   const onMap = visible.filter(hasLocation);
+  if (place) onMap.sort((a, b) => distanceKm(place, a) - distanceKm(place, b));
   const offMap = visible.filter((l) => !hasLocation(l));
+  const row = (lib: Library) => (
+    <LibraryRow key={lib.id} lib={lib} open={openStates.get(lib.id) ?? openState(null)} distance={distanceTo(lib)} />
+  );
 
   return (
     <>
@@ -219,20 +304,40 @@ export function LibrariesPage() {
           ))}
           {types.hasUnknown && <option value="unknown">Type not given</option>}
         </NativeSelect>
+        <Button variant={openNow ? 'default' : 'outline'} aria-pressed={openNow} onClick={() => setOpenNow((v) => !v)}>
+          <Clock aria-hidden /> Open now
+        </Button>
+        <Button
+          variant={place ? 'default' : 'outline'}
+          aria-pressed={place !== null}
+          disabled={locating}
+          onClick={() => void toggleNearMe()}
+        >
+          <LocateFixed aria-hidden className={locating ? 'animate-pulse' : undefined} />
+          {locating ? 'Finding you…' : 'Near me'}
+        </Button>
       </div>
 
       <p className="mb-3 text-sm text-muted-foreground" aria-live="polite">
         Showing {visible.length} of {state.data.libraries.length} libraries · {onMap.length} on the map
+        {place && ' · Nearest first. Your location stays in this browser and is not saved.'}
       </p>
+      {openNow && (
+        <p className="mb-3 text-sm text-muted-foreground">
+          Open now uses Bengaluru time and each library's listed hours.
+          {hoursUnknown > 0 &&
+            ` ${hoursUnknown} ${hoursUnknown === 1 ? 'library is' : 'libraries are'} hidden because ${hoursUnknown === 1 ? 'its hours aren\'t' : 'their hours aren\'t'} given in a form the app can check.`}
+        </p>
+      )}
 
-      <LibraryMap libraries={visible} label="Map of Bengaluru libraries" />
+      <LibraryMap libraries={visible} label="Map of Bengaluru libraries" you={place} />
 
       {visible.length === 0 ? (
         <EmptyState
           className="mt-6"
           icon={SearchX}
           title="No libraries match"
-          description="Try another name or area, or clear the filters."
+          description={openNow ? 'No matching library is open right now, or its hours are unknown. Try clearing the filters.' : 'Try another name or area, or clear the filters.'}
           action={
             <Button
               variant="outline"
@@ -240,6 +345,7 @@ export function LibrariesPage() {
                 setSearch('');
                 setType('all');
                 setArea('');
+                setOpenNow(false);
               }}
             >
               Clear filters
@@ -256,9 +362,7 @@ export function LibrariesPage() {
               <p className="text-sm text-muted-foreground">None of these libraries has exact coordinates in its sources yet.</p>
             ) : (
               <ul className="grid gap-2">
-                {onMap.map((lib) => (
-                  <LibraryRow key={lib.id} lib={lib} />
-                ))}
+                {onMap.map(row)}
               </ul>
             )}
           </section>
@@ -270,9 +374,7 @@ export function LibrariesPage() {
               Their sources give an area or landmark but no exact coordinates, so they aren't pinned.
             </p>
             <ul className="grid gap-2">
-              {offMap.map((lib) => (
-                <LibraryRow key={lib.id} lib={lib} />
-              ))}
+              {offMap.map(row)}
             </ul>
           </section>
         </div>

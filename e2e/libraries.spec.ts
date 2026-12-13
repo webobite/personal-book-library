@@ -125,3 +125,55 @@ test('shows a readable message when OpenStreetMap is busy', async ({ page }) => 
   await page.getByRole('button', { name: 'Refresh from OpenStreetMap' }).click();
   await expect(page.getByText(/OpenStreetMap's server is busy/)).toBeVisible();
 });
+
+const osmFixture = {
+  elements: [
+    { type: 'way', id: 9101, center: { lat: 12.93, lon: 77.62 }, tags: { amenity: 'library', name: 'Always Open Library', opening_hours: '24/7' } },
+    { type: 'node', id: 9102, lat: 13.05, lon: 77.58, tags: { amenity: 'library', name: 'Morning Only Library', opening_hours: 'Mo-Fr 09:00-10:00' } },
+  ],
+};
+
+async function addFixtureLibraries(page: import('@playwright/test').Page) {
+  await page.route('https://overpass-api.de/api/interpreter', (route) =>
+    route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', json: osmFixture }),
+  );
+  await page.goto('/#/libraries');
+  await page.getByRole('button', { name: 'Refresh from OpenStreetMap' }).click();
+  await expect(page.getByRole('link', { name: /Always Open Library/ })).toBeVisible();
+}
+
+test('open now shows only libraries whose hours say they are open, in Bengaluru time', async ({ page }) => {
+  // Monday 14 Dec 2026, 12:00 in Bengaluru.
+  await page.clock.setFixedTime(new Date('2026-12-14T12:00:00+05:30'));
+  await addFixtureLibraries(page);
+  await expect(page.getByRole('link', { name: /Always Open Library/ }).getByText('Open now')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Morning Only Library/ }).getByText('Closed now')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Open now' }).click();
+  await expect(page.getByRole('button', { name: 'Open now' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('link', { name: /Always Open Library/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Morning Only Library/ })).toHaveCount(0);
+  await expect(page.getByText(/hidden because their hours aren't given in a form the app can check/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Open now' }).click();
+  await page.getByRole('link', { name: /Morning Only Library/ }).click();
+  await expect(page.getByText('Closed now (Bengaluru time)')).toBeVisible();
+});
+
+test.describe('near me', () => {
+  test.use({ geolocation: { latitude: 12.9301, longitude: 77.6201 }, permissions: ['geolocation'] });
+
+  test('sorts libraries on the map by distance from the visitor', async ({ page }) => {
+    await addFixtureLibraries(page);
+    await page.getByRole('button', { name: 'Near me' }).click();
+    await expect(page.getByText(/Nearest first/)).toBeVisible();
+    const first = page.getByRole('region', { name: /On the map/ }).getByRole('listitem').first();
+    await expect(first).toContainText('Always Open Library');
+    await expect(first).toContainText(/\d+ m away/);
+    await expect(page.locator('.library-map-you')).toHaveCount(1);
+
+    await page.getByRole('button', { name: 'Near me' }).click();
+    await expect(page.getByText(/Nearest first/)).toHaveCount(0);
+    await expect(page.locator('.library-map-you')).toHaveCount(0);
+  });
+});

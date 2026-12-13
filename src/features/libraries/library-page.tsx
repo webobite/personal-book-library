@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { readLibraryNotes, saveLibraryNotes } from '@/data/libraries';
 import { hasLocation, LIBRARY_TYPE_LABELS, type Library } from '@/domain/libraries';
+import { openState } from '@/domain/opening-hours';
 import { useLibraryDataset } from '@/hooks/use-library-dataset';
 import { LibraryMap } from './library-map';
 
@@ -18,6 +19,23 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="text-sm">{value ?? <span className="text-muted-foreground italic">Not available, see Missing information</span>}</dd>
     </div>
+  );
+}
+
+function HoursValue({ hours }: { hours: string | null }) {
+  if (!hours) return null;
+  const state = openState(hours);
+  return (
+    <>
+      {hours}
+      <span className="mt-0.5 block text-xs text-muted-foreground">
+        {state.status === 'open'
+          ? `Open now${state.until ? ` until ${state.until}` : ''} (Bengaluru time)`
+          : state.status === 'closed'
+            ? 'Closed now (Bengaluru time)'
+            : "The app can't tell if it's open now, because these hours are written as free text."}
+      </span>
+    </>
   );
 }
 
@@ -78,7 +96,7 @@ function LibraryDetails({ lib }: { lib: Library }) {
             <Fact label="Address" value={lib.address} />
             <Fact label="Landmark" value={lib.landmark ?? 'None given'} />
             <Fact label="Who runs it" value={lib.operator} />
-            <Fact label="Opening hours" value={lib.openingHours} />
+            <Fact label="Opening hours" value={lib.openingHours ? <HoursValue hours={lib.openingHours} /> : null} />
             <Fact
               label="Website"
               value={
