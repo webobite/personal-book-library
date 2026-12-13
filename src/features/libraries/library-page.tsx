@@ -13,6 +13,7 @@ import { correctionIssueUrl } from '@/domain/library-correction';
 import { hasLocation, LIBRARY_TYPE_LABELS, type Library } from '@/domain/libraries';
 import { openState } from '@/domain/opening-hours';
 import { useLibraryDataset } from '@/hooks/use-library-dataset';
+import { LibraryDiscussion } from './discussion/library-discussion';
 import { LibraryMap } from './library-map';
 
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
@@ -194,6 +195,8 @@ function LibraryDetails({ lib }: { lib: Library }) {
               ))}
             </ul>
           </section>
+
+          <LibraryDiscussion libraryId={lib.id} />
 
           <SuggestCorrection lib={lib} />
 

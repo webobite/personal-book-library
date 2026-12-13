@@ -203,3 +203,9 @@ test('links to a ready-filled correction form on GitHub', async ({ page }) => {
   await expect(link).toHaveAttribute('href', /^https:\/\/github\.com\/webobite\/personal-book-library\/issues\/new\?template=library-correction\.yml/);
   await expect(link).toHaveAttribute('target', '_blank');
 });
+
+test('library pages explain that discussion opens once online accounts are on', async ({ page }) => {
+  await page.goto('/#/libraries/mythic-society-library');
+  await expect(page.getByRole('heading', { name: 'Discussion' })).toBeVisible();
+  await expect(page.getByText(/Discussion opens once online accounts are switched on/)).toBeVisible();
+});
