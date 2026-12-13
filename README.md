@@ -1,10 +1,33 @@
 # Bookshelf: a personal book library
 
-A local-first web app for tracking the physical books, eBooks and audiobooks you read, want to read and have finished. Everything is stored in your own browser with IndexedDB. There is no account, no server and no cloud copy.
+A local-first web app for keeping track of the physical books, eBooks and audiobooks you want to read, are reading and have finished. Everything is stored in your own browser with IndexedDB: no account, no server, no tracking.
 
-> Status: in development. Phase 1 (foundation) is done. See `docs/` for the architecture and database design.
+**Live app:** _link added after the first deploy_
 
-## Run it
+## Features
+
+- **Dashboard:** totals by status, books finished this year, what you're reading with progress, and recently added or updated books.
+- **Books:** add, edit and delete physical books, eBooks and audiobooks, with cover upload or image link, genre, ISBN (validated, ISBN-10 or ISBN-13), publisher, description, rating, favourite and a short personal note.
+- **Reading status:** Want to Read, Currently Reading, Completed, On Hold, Dropped. Completing a book sets progress to 100% and records the finish date.
+- **Progress:** pages for print and eBooks, hours and minutes for audiobooks, always kept between 0 and 100%, with a reading history.
+- **Shelves:** grid or list view, quick status change from each card, shelves for each main status.
+- **Search, filter and sort:** search by title, author or ISBN; filter by status, format, genre and favourites; sort by recently added, recently updated, title, author, rating or recently completed.
+- **Notes and quotes:** on every book, with an optional page or time, plus a Notes page that searches across all books.
+- **Backup and restore:** export everything to a JSON file (cover images included); restore with a validated preview, then merge or replace.
+- **Settings:** light, dark or system theme, default shelf view, storage use, and clearing all data.
+- Works on phones and desktops, keyboard accessible, checked with axe in both themes.
+
+## Where your data lives (read this)
+
+Your library is saved in this browser, on this device, for this web address only.
+
+- A different browser, device or address (even `localhost:5173` vs the deployed site) starts with an empty library.
+- Clearing site data, or the browser freeing space, deletes it. Safari may clear data for sites you haven't visited for about a week unless the site is added to your home screen.
+- Private or incognito windows usually discard everything when closed.
+
+**Export a backup regularly** (Settings → Export backup). It is the only way to move or recover your library. See [Backup and restore](docs/backup-and-restore.md).
+
+## Run it locally
 
 Requires Node.js 22 or newer.
 
@@ -17,25 +40,33 @@ npm run dev        # http://localhost:5173
 |---|---|
 | `npm run dev` | Development server |
 | `npm run build` | Type-check and build to `dist/` |
-| `npm run preview` | Serve the production build on http://localhost:4173 |
+| `npm run preview` | Serve the production build at http://localhost:4173 |
 | `npm test` | Unit and integration tests (Vitest) |
-| `npm run test:e2e` | End-to-end tests (Playwright; run `npx playwright install chromium` once) |
+| `npm run test:e2e` | End-to-end tests (Playwright). Run `npx playwright install chromium` once first |
 | `npm run lint` / `npm run typecheck` | Static checks |
 
-## Where your data lives (read this)
+## Docs
 
-Your library is saved in this browser, on this device, for this web address only.
+- [Architecture](docs/architecture.md): layers, folder structure and design decisions
+- [Database](docs/database.md): IndexedDB tables, indexes and how to change the schema safely
+- [Backup and restore](docs/backup-and-restore.md): how to back up, restore and move your library, and the file format
+- [Building and deploying](docs/deployment.md): build output, GitHub Pages and other hosts
 
-- A different browser, device, or address (even `localhost:5173` vs the deployed site) starts with an empty library.
-- Clearing site data, or the browser deciding to free up space, deletes it. Safari may clear data for sites you haven't visited for about a week unless the site is added to your home screen.
-- Private or incognito windows usually discard everything when closed.
+## Tests
 
-Export a backup regularly (Settings → Export, arriving in Phase 4). It is the only way to move or recover your library.
+- **Unit and integration (Vitest):** ISBN, progress and status rules, form and backup validation, search, filter and sort, dashboard numbers, and the data layer against an in-memory IndexedDB (`fake-indexeddb`).
+- **End to end (Playwright), desktop and phone sizes:** adding, editing and deleting books; progress and completion; validation and duplicate ISBNs; audiobooks; shelf search, filters, sorting and views; notes and quotes; export, clear, merge and replace; accessibility (axe, light and dark) and phone-width layout.
+
+GitHub Actions runs all of it on every push.
 
 ## Stack
 
-React, TypeScript (strict), Vite, Tailwind CSS v4, shadcn/ui (Radix), Dexie.js, Zustand, React Hook Form, Zod, Lucide, Vitest, Playwright. Plus `react-router-dom` (routing), `dexie-react-hooks` (live queries), `sonner` (toasts) and `fake-indexeddb` (tests only).
+React, TypeScript (strict), Vite, Tailwind CSS v4, shadcn/ui (Radix), Dexie.js, Zustand, React Hook Form, Zod, Lucide, Vitest, Playwright. Plus `react-router-dom` (routing), `dexie-react-hooks` (live queries), `sonner` (toasts), `fake-indexeddb` and `@axe-core/playwright` (tests only).
+
+## Not included (by design)
+
+No backend, accounts, sync, or online book lookups. Covers from links load directly from the image's site.
 
 ## License
 
-MIT
+[MIT](LICENSE)
