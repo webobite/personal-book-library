@@ -10,9 +10,10 @@ function escapeHtml(text: string) {
   return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
-function markerColour() {
-  const value = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
-  return value || '#2f4a7a';
+/** Reads a theme token at draw time, so the map follows light and dark. */
+function themeColour(token: string, fallback: string) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  return value || fallback;
 }
 
 /**
@@ -62,7 +63,7 @@ export function LibraryMap({
     if (!map || !layer) return;
     layer.clearLayers();
     const pinned = libraries.filter(hasLocation);
-    const colour = markerColour();
+    const colour = themeColour('--brand', '#a2462a');
     for (const lib of pinned) {
       L.circleMarker([lib.lat, lib.lng], { radius: 8, color: colour, weight: 2, fillColor: colour, fillOpacity: 0.55 })
         .bindPopup(
@@ -84,9 +85,9 @@ export function LibraryMap({
     if (!you) return;
     L.circleMarker([you.lat, you.lng], {
       radius: 7,
-      color: '#ffffff',
+      color: themeColour('--card', '#ffffff'),
       weight: 3,
-      fillColor: '#2563eb',
+      fillColor: themeColour('--status-want', '#2d6e86'),
       fillOpacity: 1,
       interactive: false,
       className: 'library-map-you',

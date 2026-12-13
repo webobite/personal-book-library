@@ -41,7 +41,7 @@ export function RatingStars({
             className={cn(
               iconClass,
               'transition-colors',
-              value && n <= value ? 'fill-[oklch(0.75_0.14_75)] text-[oklch(0.68_0.14_70)]' : 'text-muted-foreground/50 hover:text-amber-400',
+              value && n <= value ? 'fill-[oklch(0.75_0.14_75)] text-[oklch(0.68_0.14_70)]' : 'text-muted-foreground/50 hover:text-[oklch(0.68_0.14_70)]',
             )}
             aria-hidden
           />

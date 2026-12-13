@@ -29,7 +29,7 @@ type Place = { lat: number; lng: number };
 function OpenBadge({ state }: { state: OpenState }) {
   if (state.status === 'open') {
     return (
-      <Badge className="bg-emerald-700 text-white">
+      <Badge className="bg-status-reading text-background">
         <Clock aria-hidden /> {state.until ? `Open until ${state.until}` : 'Open now'}
       </Badge>
     );
@@ -58,8 +58,8 @@ function LibraryRow({
         <span className="min-w-0">
           <span className="flex items-center gap-1.5 font-medium">
             {lib.name}
-            {mark?.favourite && <Heart className="size-3.5 fill-current text-rose-600" aria-label="Favourite" role="img" />}
-            {mark?.visitedOn && <Check className="size-3.5 text-emerald-700" aria-label="Visited" role="img" />}
+            {mark?.favourite && <Heart className="size-3.5 fill-brand text-brand" aria-label="Favourite" role="img" />}
+            {mark?.visitedOn && <Check className="size-3.5 text-status-reading" aria-label="Visited" role="img" />}
           </span>
           <span className="block text-sm text-muted-foreground">
             {[
