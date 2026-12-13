@@ -11,7 +11,7 @@ export function ProgressBar({ value, label, className }: { value: number; label:
       aria-valuenow={Math.round(pct)}
       className={cn('h-1.5 w-full overflow-hidden rounded-full bg-muted', className)}
     >
-      <div className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
+      <div className="h-full rounded-full bg-brand transition-[width] duration-700 ease-[var(--ease-out)]" style={{ width: `${pct}%` }} />
     </div>
   );
 }

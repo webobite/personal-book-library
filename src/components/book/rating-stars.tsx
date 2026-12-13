@@ -20,7 +20,7 @@ export function RatingStars({
     return (
       <span className="inline-flex items-center gap-0.5" aria-label={`Rated ${value} out of 5`} role="img">
         {STARS.map((n) => (
-          <Star key={n} className={cn(iconClass, n <= value ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/40')} aria-hidden />
+          <Star key={n} className={cn(iconClass, n <= value ? 'fill-[oklch(0.75_0.14_75)] text-[oklch(0.68_0.14_70)]' : 'text-muted-foreground/40')} aria-hidden />
         ))}
       </span>
     );
@@ -35,13 +35,13 @@ export function RatingStars({
           aria-checked={value === n}
           aria-label={`${n} star${n > 1 ? 's' : ''}`}
           onClick={() => onChange(value === n ? undefined : n)}
-          className="rounded-sm p-0.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="rounded-sm p-0.5"
         >
           <Star
             className={cn(
               iconClass,
               'transition-colors',
-              value && n <= value ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/50 hover:text-amber-400',
+              value && n <= value ? 'fill-[oklch(0.75_0.14_75)] text-[oklch(0.68_0.14_70)]' : 'text-muted-foreground/50 hover:text-amber-400',
             )}
             aria-hidden
           />

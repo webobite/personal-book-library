@@ -93,6 +93,9 @@ for (const theme of ["light", "dark"] as const) {
     await page.getByRole("button", { name: "List view" }).click();
     await page.getByRole("button", { name: "Filters" }).click();
     await expectNoSeriousViolations(page);
+    await page.getByRole("button", { name: "Spine view" }).click();
+    await expectNoSeriousViolations(page);
+    await page.getByRole("button", { name: "Grid view" }).click();
   });
 }
 

@@ -91,7 +91,7 @@ export interface BookCover {
 }
 
 export type ThemePreference = 'system' | 'light' | 'dark';
-export type ShelfView = 'grid' | 'list';
+export type ShelfView = 'grid' | 'list' | 'spines';
 
 export interface SettingsMap {
   theme: ThemePreference;

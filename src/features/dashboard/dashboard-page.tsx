@@ -1,118 +1,234 @@
-import { BookCheck, BookOpen, Bookmark, Heart, Library, Plus, Upload } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { useMemo } from 'react';
+import { ArrowRight, BookOpenText, Plus, Upload } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import { BookCover } from '@/components/book/book-cover';
 import { ProgressBar } from '@/components/book/progress-bar';
 import { StatusBadge } from '@/components/book/status';
 import { EmptyState, LoadingState } from '@/components/common/states';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { logProgress, setStatus } from '@/data/books';
+import { errorMessage } from '@/data/errors';
 import { buildDashboard } from '@/domain/dashboard';
 import { todayLocal } from '@/domain/dates';
-import { displayPercent, progressLabel } from '@/domain/progress';
+import { displayPercent, progressCurrent, progressLabel, progressTotal, progressUnit } from '@/domain/progress';
+import { reachedEnd } from '@/domain/status';
 import type { Book } from '@/domain/types';
 import { useAllBooks } from '@/hooks/use-books';
 
-function Stat({ icon: Icon, label, value, to, hint }: { icon: LucideIcon; label: string; value: number; to: string; hint?: string }) {
+function todayHeading(now = new Date()): string {
+  return now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function Stat({ label, value, to, hint }: { label: string; value: number; to: string; hint?: string }) {
   return (
     <Link
       to={to}
-      className="rounded-xl border bg-card p-4 shadow-xs transition-colors outline-none hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="group grid content-start gap-1 border-input px-1 py-4 transition-colors sm:px-5 [&:not(:first-child)]:border-l max-sm:[&:nth-child(3)]:border-l-0 max-sm:[&:nth-child(n+3)]:border-t"
     >
-      <div className="flex items-center justify-between text-muted-foreground">
-        <span className="text-sm">{label}</span>
-        <Icon className="size-4" aria-hidden />
-      </div>
-      <p className="mt-2 font-serif text-3xl font-semibold tabular-nums">{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+      <span className="text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">{label}</span>
+      <span className="font-serif text-[2.75rem] leading-none font-light tabular-nums tracking-tight transition-colors group-hover:text-brand">
+        {value}
+      </span>
+      {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
     </Link>
   );
 }
 
-function BookLine({ book }: { book: Book }) {
+/** Update your page right from the dashboard: the one thing you do most often. */
+function QuickLog({ book }: { book: Book }) {
+  const [value, setValue] = useState(String(progressCurrent(book)));
+  const [saving, setSaving] = useState(false);
+  const total = progressTotal(book);
+
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    setSaving(true);
+    try {
+      const updated = await logProgress(book.id, Number(value));
+      if (reachedEnd(updated)) {
+        toast('You reached the end.', {
+          action: { label: 'Mark as completed', onClick: () => void setStatus(book.id, 'completed') },
+        });
+      } else {
+        toast.success(`Page ${updated.currentPage ?? value} saved`);
+      }
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
-    <li className="flex items-center gap-3 py-2.5">
-      <BookCover book={book} sizes="thumb" />
-      <div className="min-w-0 flex-1">
-        <Link to={`/books/${book.id}`} className="block truncate text-sm font-medium hover:underline">
-          {book.title}
-        </Link>
-        <p className="truncate text-xs text-muted-foreground">{book.authors.join(', ')}</p>
-      </div>
-      <StatusBadge status={book.status} className="hidden sm:inline-flex" />
-    </li>
+    <form onSubmit={save} className="flex items-center gap-2" noValidate>
+      <label className="text-sm text-muted-foreground" htmlFor={`quick-${book.id}`}>
+        On page
+      </label>
+      <Input
+        id={`quick-${book.id}`}
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={total || undefined}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        className="h-9 w-20 tabular-nums"
+      />
+      {total > 0 && <span className="text-sm text-muted-foreground tabular-nums">of {total}</span>}
+      <Button type="submit" size="sm" variant="outline" disabled={saving} className="ml-1">
+        Save
+      </Button>
+    </form>
   );
 }
 
-function ReadingNow({ books }: { books: Book[] }) {
-  return (
-    <Card className="lg:col-span-2">
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle>Currently reading</CardTitle>
-        {books.length > 0 && (
-          <Link to="/reading" className="text-sm text-muted-foreground hover:underline">
-            See all
+function NowReading({ books }: { books: Book[] }) {
+  const [lead, ...rest] = books;
+  if (!lead) {
+    return (
+      <section aria-labelledby="now-heading" className="rounded-lg border border-dashed border-input p-6">
+        <h2 id="now-heading" className="eyebrow mb-2">
+          Currently reading
+        </h2>
+        <p className="font-serif text-xl">Nothing open right now.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Pick something from{' '}
+          <Link to="/want-to-read" className="underline decoration-brand/50 underline-offset-4 hover:decoration-brand">
+            Want to Read
           </Link>
-        )}
-      </CardHeader>
-      <CardContent>
-        {books.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Nothing in progress. Pick something from <Link to="/want-to-read" className="underline">Want to Read</Link>.
-          </p>
-        ) : (
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {books.map((book) => (
-              <li key={book.id} className="flex gap-3">
-                <BookCover book={book} className="w-16 shrink-0" />
-                <div className="grid min-w-0 flex-1 content-start gap-1.5">
-                  <Link to={`/books/${book.id}`} className="line-clamp-2 font-serif font-semibold leading-snug hover:underline">
-                    {book.title}
-                  </Link>
-                  <p className="truncate text-xs text-muted-foreground">{book.authors.join(', ')}</p>
-                  <ProgressBar value={displayPercent(book)} label={`Progress for ${book.title}`} />
-                  <p className="text-xs text-muted-foreground tabular-nums">
-                    {displayPercent(book)}% · {progressLabel(book)}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function BookListCard({ title, books }: { title: string; books: Book[] }) {
+          .
+        </p>
+      </section>
+    );
+  }
+  const pct = displayPercent(lead);
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <ul aria-label={title} className="-my-2.5 divide-y">
-          {books.map((book) => (
-            <BookLine key={book.id} book={book} />
+    <section aria-labelledby="now-heading" className="grid gap-6">
+      <div className="flex items-baseline justify-between">
+        <h2 id="now-heading" className="eyebrow">
+          Currently reading
+        </h2>
+        <Link to="/reading" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          See all <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      </div>
+
+      <article className="grid grid-cols-[6.5rem_1fr] items-start gap-5 sm:grid-cols-[9rem_1fr] sm:gap-8">
+        <Link to={`/books/${lead.id}`} tabIndex={-1} aria-hidden className="group">
+          <BookCover book={lead} sizes="hero" lift />
+        </Link>
+        <div className="grid min-w-0 content-start gap-3 pt-1">
+          <div>
+            <Link to={`/books/${lead.id}`} className="font-serif text-2xl leading-tight font-normal text-balance hover:text-brand sm:text-[2rem]">
+              {lead.title}
+            </Link>
+            <p className="mt-1 text-sm text-muted-foreground">{lead.authors.join(', ')}</p>
+          </div>
+          <div className="grid max-w-md gap-1.5">
+            <div className="flex items-baseline justify-between text-sm">
+              <span className="text-muted-foreground tabular-nums">{progressLabel(lead)}</span>
+              <span className="font-serif text-xl tabular-nums">{pct}%</span>
+            </div>
+            <ProgressBar value={pct} label={`Progress for ${lead.title}`} className="h-1" />
+          </div>
+          {progressUnit(lead.format) === 'page' ? (
+            <QuickLog key={`${lead.id}-${progressCurrent(lead)}`} book={lead} />
+          ) : (
+            <Link to={`/books/${lead.id}`} className="text-sm underline decoration-brand/50 underline-offset-4 hover:decoration-brand">
+              Log listening time
+            </Link>
+          )}
+        </div>
+      </article>
+
+      {rest.length > 0 && (
+        <ul className="grid gap-4 sm:grid-cols-3">
+          {rest.map((book) => (
+            <li key={book.id} className="group flex gap-3">
+              <Link to={`/books/${book.id}`} tabIndex={-1} aria-hidden className="shrink-0">
+                <BookCover book={book} className="w-12" lift />
+              </Link>
+              <div className="grid min-w-0 flex-1 content-start gap-1.5">
+                <Link to={`/books/${book.id}`} className="line-clamp-2 font-serif text-base leading-snug hover:text-brand">
+                  {book.title}
+                </Link>
+                <ProgressBar value={displayPercent(book)} label={`Progress for ${book.title}`} className="h-1" />
+                <span className="text-xs text-muted-foreground tabular-nums">{displayPercent(book)}%</span>
+              </div>
+            </li>
           ))}
         </ul>
-      </CardContent>
-    </Card>
+      )}
+    </section>
+  );
+}
+
+/** Recent additions as a real shelf: covers standing on a plank, swipeable on phones. */
+function RecentShelf({ books }: { books: Book[] }) {
+  return (
+    <section aria-labelledby="recent-heading" className="grid gap-4">
+      <div className="flex items-baseline justify-between">
+        <h2 id="recent-heading" className="eyebrow">
+          Recently added
+        </h2>
+        <Link to="/books" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          Whole library <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      </div>
+      <div className="relative">
+        <ul aria-label="Recently added" className="scroll-shelf -mx-4 flex gap-4 overflow-x-auto px-4 pt-2 pb-3 sm:mx-0 sm:gap-6 sm:px-1">
+          {books.map((book) => (
+            <li key={book.id} className="group w-[6.5rem] shrink-0 sm:w-28">
+              <Link to={`/books/${book.id}`} className="grid gap-2">
+                <BookCover book={book} lift />
+                <span className="line-clamp-2 text-xs leading-snug font-medium">{book.title}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="pointer-events-none absolute inset-x-0 top-[calc(0.5rem+(6.5rem*1.5))] h-1.5 rounded-full bg-shelf sm:top-[calc(0.5rem+(7rem*1.5))]" aria-hidden />
+      </div>
+    </section>
+  );
+}
+
+function RecentlyUpdated({ books }: { books: Book[] }) {
+  return (
+    <section aria-labelledby="updated-heading" className="grid content-start gap-3">
+      <h2 id="updated-heading" className="eyebrow">
+        Recently updated
+      </h2>
+      <ul aria-label="Recently updated" className="divide-y border-y">
+        {books.map((book) => (
+          <li key={book.id} className="flex items-center gap-3 py-2.5">
+            <BookCover book={book} sizes="thumb" className="w-8" />
+            <div className="min-w-0 flex-1">
+              <Link to={`/books/${book.id}`} className="block truncate text-sm font-medium hover:text-brand">
+                {book.title}
+              </Link>
+              <p className="truncate text-xs text-muted-foreground">{book.authors.join(', ')}</p>
+            </div>
+            <StatusBadge status={book.status} className="hidden sm:inline-flex" />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 export function DashboardPage() {
   const books = useAllBooks();
   const data = useMemo(() => (books ? buildDashboard(books, todayLocal()) : undefined), [books]);
-  const header = <PageHeader title="Dashboard" description="Your reading at a glance." />;
+  const eyebrow = todayHeading();
 
   if (!data) {
     return (
       <>
-        {header}
-        <LoadingState rows={4} />
+        <PageHeader title="Dashboard" eyebrow={eyebrow} />
+        <LoadingState rows={5} variant="shelf" />
       </>
     );
   }
@@ -120,14 +236,14 @@ export function DashboardPage() {
   if (data.counts.total === 0) {
     return (
       <>
-        {header}
+        <PageHeader title="Dashboard" eyebrow={eyebrow} description="A quiet place for everything you read." />
         <EmptyState
-          icon={Library}
+          icon={BookOpenText}
           title="Your shelf is empty"
-          description="Add the first book you're reading, or bring in a backup you exported earlier."
+          description="Add the book on your bedside table, or bring in a backup you exported earlier."
           action={
             <>
-              <Button asChild>
+              <Button asChild variant="brand">
                 <Link to="/books/new">
                   <Plus aria-hidden />
                   Add a book
@@ -147,24 +263,37 @@ export function DashboardPage() {
   }
 
   const { counts } = data;
+  const summary =
+    counts.reading === 0
+      ? `${counts.total} book${counts.total === 1 ? '' : 's'} on your shelves.`
+      : `${counts.reading} book${counts.reading === 1 ? '' : 's'} open, ${data.completedThisYear} finished this year.`;
+
   return (
     <>
-      {header}
-      <section aria-label="Library stats" className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={Library} label="Total books" value={counts.total} to="/books" hint={`${data.favourites} favourite${data.favourites === 1 ? '' : 's'}`} />
-        <Stat icon={BookOpen} label="Currently reading" value={counts.reading} to="/reading" hint={counts.on_hold ? `${counts.on_hold} on hold` : undefined} />
-        <Stat icon={BookCheck} label="Completed" value={counts.completed} to="/completed" hint={`${data.completedThisYear} this year`} />
-        <Stat icon={Bookmark} label="Want to read" value={counts.want_to_read} to="/want-to-read" hint={counts.dropped ? `${counts.dropped} dropped` : undefined} />
-      </section>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <ReadingNow books={data.currentlyReading} />
-        <BookListCard title="Recently added" books={data.recentlyAdded} />
-        <BookListCard title="Recently updated" books={data.recentlyUpdated} />
+      <PageHeader title="Dashboard" eyebrow={eyebrow} description={summary} />
+      <div className="grid gap-12">
+        <NowReading books={data.currentlyReading} />
+
+        <section aria-label="Library stats" className="grid grid-cols-2 border-y sm:grid-cols-4">
+          <Stat label="Total books" value={counts.total} to="/books" hint={`${data.favourites} favourite${data.favourites === 1 ? '' : 's'}`} />
+          <Stat label="Currently reading" value={counts.reading} to="/reading" hint={counts.on_hold ? `${counts.on_hold} on hold` : undefined} />
+          <Stat label="Completed" value={counts.completed} to="/completed" hint={`${data.completedThisYear} this year`} />
+          <Stat label="Want to read" value={counts.want_to_read} to="/want-to-read" hint={counts.dropped ? `${counts.dropped} dropped` : undefined} />
+        </section>
+
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-10">
+          <RecentShelf books={data.recentlyAdded} />
+          <RecentlyUpdated books={data.recentlyUpdated} />
+        </div>
+
+        <p className="text-xs text-muted-foreground">
+          Everything lives in this browser. Export a backup from{' '}
+          <Link to="/settings" className="underline decoration-brand/50 underline-offset-4 hover:decoration-brand">
+            Settings
+          </Link>{' '}
+          now and then.
+        </p>
       </div>
-      <p className="mt-6 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Heart className="size-3" aria-hidden />
-        Everything is stored in this browser. Export a backup from Settings now and then.
-      </p>
     </>
   );
 }

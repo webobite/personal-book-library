@@ -69,6 +69,7 @@ export function SettingsPage() {
               options={[
                 { value: 'grid', label: 'Grid' },
                 { value: 'list', label: 'List' },
+                { value: 'spines', label: 'Spines' },
               ]}
             />
           </CardContent>

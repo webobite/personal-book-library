@@ -81,7 +81,7 @@ export function NoteForm({ book, note, onDone }: { book: Book; note?: BookNote; 
     : `Optional${book.totalPages ? `, 1 to ${book.totalPages}` : ''}.`;
 
   return (
-    <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-3 rounded-xl border bg-card p-4" aria-label={note ? 'Edit note' : 'New note'}>
+    <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-3 rounded-lg border bg-card p-4 shadow-[var(--shadow-paper)]" aria-label={note ? 'Edit note' : 'New note'}>
       <Segmented
         label="Type"
         value={kind}

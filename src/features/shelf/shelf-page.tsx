@@ -11,6 +11,7 @@ import { useAllBooks } from '@/hooks/use-books';
 import { useUiStore } from '@/stores/ui-store';
 import { BookCard, BookRow } from './book-card';
 import { ShelfToolbar } from './shelf-toolbar';
+import { SpineShelf } from './spine-shelf';
 
 const EMPTY_COPY: Record<ReadingStatus | 'all', { title: string; description: string }> = {
   all: { title: 'Your shelf is empty', description: 'Add the first book you are reading or want to read.' },
@@ -49,7 +50,7 @@ export function ShelfPage({ status }: { status?: ReadingStatus }) {
     return (
       <>
         {header}
-        <LoadingState rows={4} />
+        <LoadingState rows={5} variant="shelf" />
       </>
     );
   }
@@ -64,7 +65,7 @@ export function ShelfPage({ status }: { status?: ReadingStatus }) {
           title={copy.title}
           description={copy.description}
           action={
-            <Button asChild>
+            <Button asChild variant="brand">
               <Link to="/books/new">
                 <Plus aria-hidden />
                 Add a book
@@ -105,14 +106,16 @@ export function ShelfPage({ status }: { status?: ReadingStatus }) {
             </Button>
           }
         />
+      ) : view === 'spines' ? (
+        <SpineShelf books={visible} label={`${title} shelf`} />
       ) : view === 'grid' ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 xl:grid-cols-5">
           {visible.map((book) => (
             <BookCard key={book.id} book={book} />
           ))}
         </div>
       ) : (
-        <ul aria-label={`${title} list`} className="divide-y rounded-xl border bg-card">
+        <ul aria-label={`${title} list`} className="divide-y overflow-hidden rounded-lg border bg-card shadow-[var(--shadow-paper)]">
           {visible.map((book) => (
             <BookRow key={book.id} book={book} />
           ))}

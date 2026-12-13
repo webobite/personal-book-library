@@ -14,7 +14,7 @@ export function ChipGroup<T extends string>({
 }) {
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-2 text-xs font-medium text-muted-foreground">{label}</legend>
+      <legend className="eyebrow mb-2">{label}</legend>
       <div className="flex flex-wrap gap-1.5">
         {options.map((option) => {
           const on = selected.includes(option.value);
@@ -25,8 +25,8 @@ export function ChipGroup<T extends string>({
               aria-pressed={on}
               onClick={() => onToggle(option.value)}
               className={cn(
-                'rounded-full border px-3 py-1 text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                on ? 'border-primary bg-primary text-primary-foreground' : 'bg-background text-foreground hover:bg-accent',
+                'min-h-8 rounded-full border px-3 py-1 text-sm transition-[color,background-color,border-color] duration-150 active:translate-y-px',
+                on ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-card text-foreground hover:border-foreground/30',
               )}
             >
               {option.label}

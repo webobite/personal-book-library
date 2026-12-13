@@ -22,7 +22,7 @@ export function NoteItem({
   const Icon = note.kind === 'quote' ? Quote : StickyNote;
   const label = note.kind === 'quote' ? 'Quote' : 'Note';
   return (
-    <li className="grid gap-2 rounded-xl border bg-card p-4" aria-label={`${label}${where ? `, ${where}` : ''}`}>
+    <li className="grid gap-2 rounded-lg border bg-card p-4 shadow-[var(--shadow-paper)]" aria-label={`${label}${where ? `, ${where}` : ''}`}>
       {heading}
       {note.kind === 'quote' ? (
         <blockquote className="border-l-2 border-primary/40 pl-3 font-serif text-[15px] leading-relaxed whitespace-pre-wrap">

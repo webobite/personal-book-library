@@ -2,6 +2,7 @@ import { ArrowLeft, BookX, Pencil, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { BookCover } from '@/components/book/book-cover';
+import { clothFor } from '@/components/book/cloth';
 import { FavouriteToggle } from '@/components/book/favourite-toggle';
 import { RatingStars } from '@/components/book/rating-stars';
 import { StatusSelect } from '@/components/book/status';
@@ -23,7 +24,7 @@ import { ProgressPanel } from './progress-panel';
 function Meta({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-0.5">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dt className="eyebrow">{label}</dt>
       <dd className="text-sm">{children}</dd>
     </div>
   );
@@ -96,8 +97,16 @@ export function BookDetailsPage() {
         </div>
       </div>
 
-      <div className="grid gap-8 md:grid-cols-[14rem_1fr] lg:gap-12">
-        <BookCover book={book} sizes="hero" className="w-40 sm:w-48 md:w-full" />
+      <div className="grid gap-8 md:grid-cols-[14rem_1fr] lg:gap-14">
+        <div className="relative isolate md:sticky md:top-8 md:self-start">
+          {/* A soft wash of the book's own cloth colour sits behind the cover. */}
+          <div
+            className="pointer-events-none absolute -inset-6 -z-10 rounded-[2rem] opacity-80 blur-2xl"
+            style={{ background: `color-mix(in oklch, ${clothFor(book.title).bg} 22%, transparent)` }}
+            aria-hidden
+          />
+          <BookCover book={book} sizes="hero" className="w-40 sm:w-48 md:w-full" />
+        </div>
 
         <div className="grid content-start gap-6">
           <header className="grid gap-2">
@@ -106,10 +115,10 @@ export function BookDetailsPage() {
               {book.genre && <Badge variant="outline">{book.genre}</Badge>}
             </div>
             <div className="flex items-start justify-between gap-3">
-              <h1 className="font-serif text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">{book.title}</h1>
+              <h1 className="font-serif text-[2.25rem] leading-[1.05] font-normal tracking-[-0.015em] text-balance sm:text-5xl">{book.title}</h1>
               <FavouriteToggle value={book.favourite} onChange={(v) => void act(() => setFavourite(book.id, v))} />
             </div>
-            <p className="text-lg text-muted-foreground">{book.authors.join(', ')}</p>
+            <p className="text-base text-muted-foreground sm:text-lg">{book.authors.join(', ')}</p>
           </header>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -127,17 +136,17 @@ export function BookDetailsPage() {
           </dl>
 
           {book.personalNote && (
-            <blockquote className="border-l-2 border-primary/40 pl-4 text-sm whitespace-pre-wrap italic">
+            <blockquote className="border-l-2 border-brand pl-4 font-serif text-lg leading-relaxed whitespace-pre-wrap italic">
               {book.personalNote}
             </blockquote>
           )}
 
           {book.description && (
             <section aria-labelledby="about-heading" className="grid gap-2">
-              <h2 id="about-heading" className="text-sm font-semibold">
+              <h2 id="about-heading" className="eyebrow">
                 About this book
               </h2>
-              <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">{book.description}</p>
+              <p className="max-w-prose font-serif text-[1.0625rem] leading-[1.65] whitespace-pre-wrap text-foreground/85">{book.description}</p>
             </section>
           )}
 
