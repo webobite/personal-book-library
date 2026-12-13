@@ -36,6 +36,8 @@ test('add, update progress, complete, edit and delete a book', async ({ page }) 
   await page.getByRole('textbox', { name: 'Author 2' }).fill('Henry L. Roediger III');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Peter C. Brown, Henry L. Roediger III')).toBeVisible();
+  // Wait for the save to finish writing before reloading.
+  await expect(page.getByText('Changes saved')).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Make It Stick' })).toBeVisible();

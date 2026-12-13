@@ -88,6 +88,9 @@ test('adds, edits and deletes notes and quotes, and finds them on the Notes page
   await page.getByRole('textbox', { name: 'Note', exact: true }).fill('Spaced retrieval beats rereading.');
   await page.getByRole('button', { name: 'Save note' }).click();
   await expect(page.getByText('Spaced retrieval beats rereading.')).toBeVisible();
+  // The list updates before the save has finished writing; the toast comes after it has.
+  // Reloading earlier can cancel the write.
+  await expect(page.getByText('Saved your changes')).toBeVisible();
 
   await page.reload();
   await expect(page.getByText('Spaced retrieval beats rereading.')).toBeVisible();
