@@ -21,3 +21,6 @@
 5. **One error type.** The data layer converts Dexie and DOM errors to `StorageError` with a `reason` (`quota`, `unavailable`, `duplicate-isbn`, `not-found`, `invalid`, `unknown`); the UI maps reasons to messages.
 6. **shadcn/ui components are vendored** in `src/components/ui` (copied source, not a dependency), as shadcn intends.
 7. **Notes are plain text** and rendered as text, never HTML.
+8. **Search, filters and sort run in memory** on the live book list (`domain/library-query.ts`). They are pure functions, so they are unit-tested without a browser, and a personal library of a few thousand books filters instantly. Search ignores case and accents and matches title, any author, or ISBN digits. The current search, filters and sort live in the Zustand UI store for the browser session.
+9. **Status shelves** (Currently Reading, Want to Read, Completed) are the same shelf screen with a fixed status, so the status filter is hidden there.
+10. **Dashboard numbers are derived** from the book list (`domain/dashboard.ts`), never stored.

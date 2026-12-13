@@ -16,6 +16,7 @@ import { formatCalendarDate } from '@/domain/dates';
 import { FORMAT_LABELS, STATUS_LABELS } from '@/domain/labels';
 import type { ReadingStatus } from '@/domain/types';
 import { useBook } from '@/hooks/use-books';
+import { BookNotesSection } from '@/features/notes/book-notes-section';
 import { ActivityList } from './activity-list';
 import { ProgressPanel } from './progress-panel';
 
@@ -139,6 +140,9 @@ export function BookDetailsPage() {
               <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">{book.description}</p>
             </section>
           )}
+
+          <Separator />
+          <BookNotesSection book={book} />
 
           <Separator />
           <ActivityList bookId={book.id} />

@@ -49,3 +49,12 @@ export function errorMessage(error: unknown): string {
       return e.message;
   }
 }
+
+/** Runs a data-layer operation and converts anything it throws into a StorageError. */
+export async function withStorageErrors<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (error) {
+    throw toStorageError(error);
+  }
+}

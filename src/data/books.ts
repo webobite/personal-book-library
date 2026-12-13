@@ -4,7 +4,7 @@ import { checkProgressValue, clamp, progressCurrent, progressPatch, progressTota
 import { statusChangePatch } from '@/domain/status';
 import type { Book, BookCover, CoverMimeType, CoverRef, Rating, ReadingActivity, ReadingStatus } from '@/domain/types';
 import { clock, newId } from './clock';
-import { StorageError, toStorageError } from './errors';
+import { StorageError, withStorageErrors } from './errors';
 
 export type CoverInput =
   | { kind: 'file'; blob: Blob; mimeType: CoverMimeType }
@@ -13,13 +13,7 @@ export type CoverInput =
 /** What a cover change asks for: keep as is, replace, or remove. */
 export type CoverChange = { action: 'keep' } | { action: 'set'; cover: CoverInput } | { action: 'remove' };
 
-async function run<T>(fn: () => Promise<T>): Promise<T> {
-  try {
-    return await fn();
-  } catch (error) {
-    throw toStorageError(error);
-  }
-}
+const run = withStorageErrors;
 
 async function assertIsbnFree(isbn: string | undefined, ownId?: string): Promise<void> {
   if (!isbn) return;
