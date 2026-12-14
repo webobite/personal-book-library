@@ -111,11 +111,20 @@ export async function saveProfile(displayName: string, listed: boolean): Promise
   const sb = await getSupabase();
   const userId = currentUserId;
   if (!userId) throw new OnlineError('signed-out', 'Sign in first.');
-  const { data, error } = await sb
-    .from('profiles')
-    .upsert({ id: userId, display_name: displayName.trim(), listed }, { onConflict: 'id' })
-    .select('id,display_name,role,disabled,listed')
-    .single();
+  // Insert the first time, update after that. An upsert would also try to rewrite the id column, which the
+  // database doesn't let anyone update, so it is refused.
+  const columns = 'id,display_name,role,disabled,listed';
+  const fields = { display_name: displayName.trim(), listed };
+  const update = () => sb.from('profiles').update(fields).eq('id', userId).select(columns).single();
+  let { data, error } =
+    useSession.getState().profile?.id === userId
+      ? await update()
+      : await sb
+          .from('profiles')
+          .insert({ id: userId, ...fields })
+          .select(columns)
+          .single();
+  if (error?.code === '23505' && /profiles_pkey/.test(`${error.message} ${error.details ?? ''}`)) ({ data, error } = await update());
   if (error) {
     if (error.code === '23505') throw new OnlineError('taken', 'Someone already uses that name. Try another.');
     throw toOnlineError(error);
