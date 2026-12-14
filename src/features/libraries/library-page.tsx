@@ -13,6 +13,7 @@ import { correctionIssueUrl } from '@/domain/library-correction';
 import { hasLocation, LIBRARY_TYPE_LABELS, type Library } from '@/domain/libraries';
 import { openState } from '@/domain/opening-hours';
 import { useLibraryDataset } from '@/hooks/use-library-dataset';
+import { READERS_LIBRARIES, READERS_URL } from '@/lib/readers';
 import { LibraryDiscussion } from './discussion/library-discussion';
 import { LibraryMap } from './library-map';
 
@@ -70,6 +71,24 @@ function MarkButtons({ libraryId }: { libraryId: string }) {
         </span>
       )}
     </div>
+  );
+}
+
+function InTheCity({ lib }: { lib: Library }) {
+  if (!READERS_LIBRARIES.has(lib.id)) return null;
+  return (
+    <section aria-labelledby="in-the-city" className="rounded-lg border bg-card shadow-[var(--shadow-paper)] p-5 text-sm">
+      <h2 id="in-the-city" className="mb-1 font-semibold">
+        Walk to it in Readers of Bengaluru
+      </h2>
+      <p className="text-muted-foreground">
+        This library is in the 3D Cubbon Park of Readers of Bengaluru, where you can meet other readers. Open the city, press G
+        (Go to a place) and choose it from the READ places.
+      </p>
+      <a className="mt-2 inline-flex items-center gap-1 underline underline-offset-2" href={READERS_URL} target="_blank" rel="noreferrer">
+        Open Readers of Bengaluru <ExternalLink className="size-3.5" aria-hidden />
+      </a>
+    </section>
   );
 }
 
@@ -195,6 +214,8 @@ function LibraryDetails({ lib }: { lib: Library }) {
               ))}
             </ul>
           </section>
+
+          <InTheCity lib={lib} />
 
           <LibraryDiscussion libraryId={lib.id} />
 

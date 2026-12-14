@@ -321,6 +321,48 @@ select tests.ok(tests.affected($$delete from public.library_comments where user_
   'an admin can remove any comment');
 reset role;
 
+------------------------------------------------------------------ Readers of Bengaluru shelf link
+select tests.login(:'alice');
+set role authenticated;
+insert into public.records (collection, id, data, client_updated_at) values
+  ('books', 'shelf-1', '{"id":"shelf-1","title":"Piranesi","authors":["Susanna Clarke"],"status":"reading","notes":"private thought"}', now()),
+  ('books', 'shelf-2', '{"id":"shelf-2","title":"Middlemarch","authors":["George Eliot"],"status":"completed","completedOn":"2026-11-02","rating":5}', now()),
+  ('books', 'shelf-3', '{"id":"shelf-3","title":"Dropped Book","authors":["Someone"],"status":"dropped"}', now()),
+  ('books', 'shelf-4', '{"id":"shelf-4","title":"Gone Book","authors":["Someone"],"status":"reading"}', now());
+update public.records set deleted = true, data = '{}', client_updated_at = now() + interval '1 minute' where id = 'shelf-4';
+select tests.ok((select shelf_code from public.profiles where id = auth.uid()) is null, 'the shelf link is off until you turn it on');
+select tests.fails($$update public.profiles set shelf_code = '0123456789abcdef0123456789abcdef' where id = auth.uid()$$, 'cannot pick your own shelf link');
+select set_config('tests.shelf', public.share_shelf(), false);
+select tests.ok(public.share_shelf() = current_setting('tests.shelf'), 'turning the shelf link on again keeps the same link');
+reset role;
+
+select tests.login(:'bob');
+set role authenticated;
+select tests.ok((public.get_public_shelf(current_setting('tests.shelf')) ->> 'ownerName') = 'Alice', 'a shelf link shows the owner''s display name');
+select tests.ok(jsonb_array_length(public.get_public_shelf(current_setting('tests.shelf')) -> 'books') = 2, 'a shelf shows reading, finished and want to read books only, never deleted ones');
+select tests.ok((public.get_public_shelf(current_setting('tests.shelf')) -> 'books' -> 0 ->> 'state') = 'reading', 'books being read come first');
+select tests.ok((public.get_public_shelf(current_setting('tests.shelf')) -> 'books' -> 1 ->> 'author') = 'George Eliot', 'a shelf shows the first author');
+select tests.ok(public.get_public_shelf(current_setting('tests.shelf'))::text !~* 'private thought|rating|alice@|00000000-0000|completedOn', 'a shelf shows no notes, ratings, dates, emails or ids');
+reset role;
+
+select tests.login(null);
+set role anon;
+select tests.ok(jsonb_array_length(public.get_public_shelf(current_setting('tests.shelf')) -> 'books') = 2, 'anyone with the shelf link can read it');
+select tests.ok(public.get_public_shelf('00000000000000000000000000000000') is null, 'a wrong shelf link shows nothing');
+select tests.ok(public.get_public_shelf('''; select 1; --') is null, 'odd shelf codes show nothing');
+select tests.fails($$select public.share_shelf()$$, 'signed-out visitors cannot turn on a shelf link');
+reset role;
+
+select tests.login(:'alice');
+set role authenticated;
+select public.unshare_shelf();
+reset role;
+select tests.ok(public.get_public_shelf(current_setting('tests.shelf')) is null, 'turning the shelf link off stops the old link at once');
+select tests.login(:'alice');
+set role authenticated;
+select tests.ok(public.share_shelf() <> current_setting('tests.shelf'), 'turning it on again makes a new link');
+reset role;
+
 ------------------------------------------------------------------ deleting an account
 select tests.login(:'alice');
 set role authenticated;
@@ -347,6 +389,6 @@ select tests.ok((
   select array_agg(p.proname order by p.proname)
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')
-) = array['get_shared_list']::name[], 'signed-out visitors can run only get_shared_list');
+) = array['get_public_shelf', 'get_shared_list']::name[], 'signed-out visitors can run only get_public_shelf and get_shared_list');
 
 \echo 'All database security tests passed.'

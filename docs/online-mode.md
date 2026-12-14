@@ -25,7 +25,8 @@ These steps are for the site owner. Everything here uses Supabase's free plan.
    [`supabase/migrations/20261214000000_online_mode.sql`](../supabase/migrations/20261214000000_online_mode.sql), and run it.
    It creates every table, the security rules, and the private `covers` storage bucket.
 2. Do the same, in order, for `20261214000100_library_comments.sql` and `20261214000200_library_comments_accounts.sql`
-   (comments on the Bengaluru library pages).
+   (comments on the Bengaluru library pages), then `20261214000300_readers_shelf.sql` (the shelf link that
+   [Readers of Bengaluru](https://readers-of-bengaluru.vercel.app/) reads).
 3. Each should finish with "Success. No rows returned". Run each only once.
 
 ### 3. Set up sign-in
@@ -96,6 +97,7 @@ Copy `.env.example` to `.env.local`, fill in the two values, and run `npm run de
 | Community recommendations | `community_posts` | Signed-in readers |
 | Messages | `conversations`, `messages` | Only the two people in the conversation |
 | Library page comments | `library_comments` | Everyone, including visitors who aren't signed in. Signed with the author's display name |
+| Shelf link for Readers of Bengaluru | `profiles.shelf_code`, read by `get_public_shelf()` | Off until you turn it on (Account page). Anyone with the link sees your display name and up to 30 books: title, first author, and reading, finished or want to read. Never notes, ratings, progress, dates or covers. Turning it off stops the link at once |
 
 Shared things (lists, recommendations, messages) carry a copy of the book's title, authors, ISBN and web cover link,
 never notes, progress or uploaded covers.
@@ -104,8 +106,8 @@ never notes, progress or uploaded covers.
 
 - **Row-level security on every table**, forced, written against `auth.uid()`. Writes are limited further by column
   grants, so nobody can change their own `role` or `disabled` flag, or someone else's anything.
-- **Public visitors** (not signed in) can do exactly two things: open a shared list by its 32-character random code, and
-  read the comments on library pages.
+- **Public visitors** (not signed in) can do exactly three things: open a shared list or a shelf link by its 32-character
+  random code, and read the comments on library pages.
 - **Names can't be faked.** Comments, recommendations and messages show the author's display name as stored in their
   profile; the database ignores any name the browser sends.
 - **Functions** that read across accounts (feed, members, stats, conversations) run with fixed `search_path` and return
@@ -129,3 +131,16 @@ yours. Signing out offers to keep the library on the device or remove it (for sh
 
 Chat and online status refresh by polling (messages every 5 seconds while a conversation is open, presence every minute),
 which keeps within the free plan and needs no extra service.
+
+## Readers of Bengaluru
+
+[Readers of Bengaluru](https://readers-of-bengaluru.vercel.app/) is the companion 3D city. The two apps keep separate
+accounts (each has its own Supabase project) and connect in three ways:
+
+- **Shelf link.** On the Account page, "Show my shelf in the city" turns on a link. Opening it in the city while signed in
+  there saves it to your city profile, and the city refreshes your shelf from this library each time you open it.
+  "Turn off" stops it at once.
+- **Library discussions.** The city's library cards show the latest comments from the library pages here (they are public
+  already) and link back to post.
+- **Libraries data.** The city copies `public/data/bengaluru-libraries.json` from this site every week, so both show the
+  same libraries.

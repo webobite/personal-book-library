@@ -23,6 +23,7 @@ import { matchesMarkFilter, useLibraryMarks, type LibraryMark, type MarkFilter }
 import { distanceKm, formatDistance, openState, type OpenState } from '@/domain/opening-hours';
 import { useLibraryDataset } from '@/hooks/use-library-dataset';
 import { LibraryMap } from './library-map';
+import { READERS_URL } from '@/lib/readers';
 
 type Place = { lat: number; lng: number };
 
@@ -252,6 +253,11 @@ export function LibrariesPage() {
     <PageHeader
       title="Bengaluru Libraries"
       description="A map of libraries in Bengaluru, built only from real, cited data."
+      actions={
+        <a className="text-sm underline underline-offset-2" href={READERS_URL} target="_blank" rel="noreferrer">
+          Walk Cubbon Park's libraries in Readers of Bengaluru
+        </a>
+      }
     />
   );
 

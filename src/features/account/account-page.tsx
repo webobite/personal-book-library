@@ -23,6 +23,7 @@ import {
   verifySignInCode,
 } from '@/online/session';
 import { useSession } from '@/online/session-store';
+import { ReadersCard } from './readers-card';
 
 function plural(n: number, word: string) {
   return `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -405,6 +406,7 @@ export function AccountPage() {
           <>
             <SyncCard />
             <ProfileCard key={profileKey} />
+            <ReadersCard />
             <SignOutCard />
             <DeleteAccountCard />
           </>
