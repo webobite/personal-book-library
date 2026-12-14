@@ -77,12 +77,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Online mode turns on when these repository variables are set (see docs/online-mode.md).
-      # Both are public by design: the anon key only allows what the database's row-level security allows.
+      # Online mode: the live site's Supabase project (see docs/online-mode.md). Repository variables
+      # SUPABASE_URL / SUPABASE_ANON_KEY override these. Both are public by design: the publishable key
+      # only allows what the database's row-level security allows. Never put the secret key here.
       - run: npm run build
         env:
-          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://yqybbieguhowytkxodft.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY || 'sb_publishable_YbQMmpdlVPoixc8usfpFbg_aymOTTcr' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

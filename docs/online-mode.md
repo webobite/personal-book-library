@@ -57,7 +57,9 @@ These steps are for the site owner. Everything here uses Supabase's free plan.
 
 1. In **Project Settings → API Keys** (or **API**), copy the **Project URL** and the **anon / publishable** key.
    Never copy the `service_role` / secret key anywhere: it bypasses every security rule.
-2. In GitHub: the repository's **Settings → Secrets and variables → Actions → Variables** tab, add two repository variables:
+2. Put them in `.github/workflows/ci.yml` (the `pages-build` job's build step, already set for this site's project), or in
+   GitHub: the repository's **Settings → Secrets and variables → Actions → Variables** tab, add two repository variables,
+   which take priority:
    - `SUPABASE_URL` = the Project URL
    - `SUPABASE_ANON_KEY` = the anon / publishable key
 
