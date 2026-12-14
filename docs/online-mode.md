@@ -36,7 +36,9 @@ These steps are for the site owner. Everything here uses Supabase's free plan.
    - Redirect URLs: add `https://webobite.github.io/personal-book-library/**`, and for local testing `http://localhost:5173/**`
      and `http://localhost:4173/**`.
 3. **Authentication → Emails → Templates:** the app signs people in with a code they type (a link works too). In both the
-   **Confirm signup** and **Magic Link** templates, put the code in the email, for example:
+   **Confirm signup** and **Magic Link** templates, put the code in the email, for example (since June 2026, new free
+   projects can only edit templates after adding their own SMTP in step 4; until then the standard email's link works when
+   opened on the same device and browser):
 
    ```html
    <h2>Your Bookshelf sign-in code</h2>
