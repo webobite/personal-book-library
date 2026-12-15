@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDashboard } from '@/domain/dashboard';
+import { buildDashboard, readingGoalProgress } from '@/domain/dashboard';
 import { makeBook } from './helpers';
 
 describe('dashboard data', () => {
@@ -31,5 +31,20 @@ describe('dashboard data', () => {
     const data = buildDashboard([], '2026-12-13');
     expect(data.counts.total).toBe(0);
     expect(data.currentlyReading).toEqual([]);
+  });
+});
+
+describe('yearly reading goal', () => {
+  it('is off when no goal is set', () => {
+    expect(readingGoalProgress(3, 0, '2026-06-01')).toBeUndefined();
+  });
+
+  it('compares books finished with an even pace through the year', () => {
+    // 2 July is day 183 of 365, so 24 books a year expects 12 by then.
+    expect(readingGoalProgress(10, 24, '2026-07-02')).toEqual({ goal: 24, done: 10, percent: (10 / 24) * 100, expectedByNow: 12 });
+  });
+
+  it('caps the bar at 100 once the goal is passed', () => {
+    expect(readingGoalProgress(30, 24, '2026-12-31')?.percent).toBe(100);
   });
 });

@@ -11,12 +11,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { logProgress, setStatus } from '@/data/books';
 import { errorMessage } from '@/data/errors';
-import { buildDashboard } from '@/domain/dashboard';
+import { buildDashboard, readingGoalProgress, type GoalProgress } from '@/domain/dashboard';
 import { todayLocal } from '@/domain/dates';
 import { displayPercent, progressCurrent, progressLabel, progressTotal, progressUnit } from '@/domain/progress';
 import { reachedEnd } from '@/domain/status';
 import type { Book } from '@/domain/types';
 import { useAllBooks } from '@/hooks/use-books';
+import { useSettings } from '@/hooks/use-settings';
 
 function todayHeading(now = new Date()): string {
   return now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -219,9 +220,42 @@ function RecentlyUpdated({ books }: { books: Book[] }) {
   );
 }
 
+function goalPace(g: GoalProgress): string {
+  if (g.done >= g.goal) return 'Goal reached. Anything more is a bonus.';
+  const diff = g.done - g.expectedByNow;
+  if (diff > 0) return `${diff} book${diff === 1 ? '' : 's'} ahead of an even pace.`;
+  if (diff < 0) return `${-diff} book${diff === -1 ? '' : 's'} behind an even pace.`;
+  return 'Right on pace.';
+}
+
+function ReadingGoal({ progress, year }: { progress: GoalProgress; year: string }) {
+  return (
+    <section aria-labelledby="goal-heading" className="grid gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="goal-heading" className="eyebrow">
+          {year} reading goal
+        </h2>
+        <Link to="/settings" className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          Change goal
+        </Link>
+      </div>
+      <p className="text-sm">
+        <span className="font-medium tabular-nums">
+          {progress.done} of {progress.goal}
+        </span>{' '}
+        books finished. {goalPace(progress)}
+      </p>
+      <ProgressBar value={progress.percent} label={`${year} reading goal`} />
+    </section>
+  );
+}
+
 export function DashboardPage() {
   const books = useAllBooks();
-  const data = useMemo(() => (books ? buildDashboard(books, todayLocal()) : undefined), [books]);
+  const settings = useSettings();
+  const today = todayLocal();
+  const data = useMemo(() => (books ? buildDashboard(books, today) : undefined), [books, today]);
+  const goal = data ? readingGoalProgress(data.completedThisYear, settings?.readingGoal ?? 0, today) : undefined;
   const eyebrow = todayHeading();
 
   if (!data) {
@@ -280,6 +314,8 @@ export function DashboardPage() {
           <Stat label="Completed" value={counts.completed} to="/completed" hint={`${data.completedThisYear} this year`} />
           <Stat label="Want to read" value={counts.want_to_read} to="/want-to-read" hint={counts.dropped ? `${counts.dropped} dropped` : undefined} />
         </section>
+
+        {goal && <ReadingGoal progress={goal} year={today.slice(0, 4)} />}
 
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-10">
           <RecentShelf books={data.recentlyAdded} />

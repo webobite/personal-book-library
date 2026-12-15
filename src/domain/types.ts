@@ -98,6 +98,8 @@ export interface SettingsMap {
   defaultView: ShelfView;
   /** ISO timestamp of the last successful export, or empty. */
   lastBackupAt: string;
+  /** How many books to finish this calendar year. 0 means no goal. */
+  readingGoal: number;
 }
 
 export type SettingKey = keyof SettingsMap;
@@ -111,6 +113,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
   theme: 'system',
   defaultView: 'grid',
   lastBackupAt: '',
+  readingGoal: 0,
 };
 
 /** The library tables that online mode keeps in step with the account. */

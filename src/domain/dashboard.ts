@@ -25,3 +25,32 @@ export function buildDashboard(books: readonly Book[], today: string, limit = 5)
     recentlyUpdated: [...books].sort(compareBooks('recently_updated')).slice(0, limit),
   };
 }
+
+/** The most books a yearly goal can ask for. */
+export const MAX_READING_GOAL = 1000;
+
+export interface GoalProgress {
+  goal: number;
+  done: number;
+  /** 0 to 100. */
+  percent: number;
+  /** Books you would have finished by today at an even pace. */
+  expectedByNow: number;
+}
+
+/** How far through this year's reading goal you are. Undefined when no goal is set. */
+export function readingGoalProgress(done: number, goal: number, today: string): GoalProgress | undefined {
+  if (!Number.isInteger(goal) || goal <= 0) return undefined;
+  const year = Number(today.slice(0, 4));
+  const start = Date.UTC(year, 0, 1);
+  const end = Date.UTC(year + 1, 0, 1);
+  const now = Date.parse(`${today}T00:00:00Z`);
+  const dayOfYear = Math.floor((now - start) / 86_400_000) + 1;
+  const daysInYear = Math.round((end - start) / 86_400_000);
+  return {
+    goal,
+    done,
+    percent: Math.min(100, (done / goal) * 100),
+    expectedByNow: Math.floor((goal * dayOfYear) / daysInYear),
+  };
+}
