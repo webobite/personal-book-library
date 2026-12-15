@@ -6,9 +6,8 @@ name: Refresh library data
 on:
   workflow_dispatch:
 
-permissions:
-  contents: write
-  actions: write
+# Nothing by default; the one job below asks for exactly what it needs.
+permissions: {}
 
 concurrency:
   group: refresh-library-data
@@ -18,9 +17,12 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write # to commit the refreshed data file
+      actions: write # to start CI, which tests and deploys it
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: Build the data file with OpenStreetMap

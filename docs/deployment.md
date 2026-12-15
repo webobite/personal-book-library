@@ -17,11 +17,35 @@ Two choices keep the build portable:
 
 ## GitHub Pages (how this repo is deployed)
 
-`.github/workflows/ci.yml` runs type checks, lint, unit tests, the build and the Playwright tests on every push. On a push to `main`, when everything passes, its `deploy` job publishes `dist/` to GitHub Pages.
+Everything runs in GitHub Actions. Nothing is deployed by hand.
+
+| Workflow | When | What it does |
+|---|---|---|
+| `ci.yml` | Every pull request and every push to `main` | Type-check, lint, unit tests, build, Playwright tests; `npm audit` and (on pull requests) a review of newly added dependencies; the database security tests on a throwaway Postgres. On `main`, when all of that passes: builds the site, refuses a secret Supabase key, publishes `dist/` to GitHub Pages, then checks that the live page answers and carries its Content Security Policy. |
+| `codeql.yml` | Pull requests, pushes to `main`, Mondays | GitHub code scanning of the TypeScript and of the workflows. Results under **Security → Code scanning**. |
+| `rollback.yml` | By hand (Actions tab) | Builds an earlier commit from `main` and publishes it, without touching `main`. |
+| `refresh-library-data.yml` | By hand | Rebuilds the Bengaluru library data from OpenStreetMap, commits it and starts CI. |
+
+Dependabot (`.github/dependabot.yml`) opens weekly pull requests for npm packages and GitHub Actions, plus security fixes as soon as they are published. Each runs the full CI.
+
+Every workflow starts with read-only access, and only the deploy jobs get Pages permissions. Third-party actions are pinned to commit SHAs.
 
 One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. GitHub Pages on a private repository needs a paid GitHub plan; public repositories are free.
 
 The site URL is `https://<owner>.github.io/<repo>/`.
+
+### Settings and variables
+
+No GitHub secrets are needed. Two optional **repository variables** (Settings → Secrets and variables → Actions → Variables) point online mode at a Supabase project; without them the build uses the live site's project:
+
+| Variable | Value |
+|---|---|
+| `SUPABASE_URL` | `https://<project>.supabase.co` |
+| `SUPABASE_ANON_KEY` | The project's publishable (anon) key. Never the secret or `service_role` key: the build stops if you try. |
+
+### Rolling back
+
+If a deploy breaks the live site: **Actions → Roll back the live site → Run workflow**, paste the SHA of the last good commit on `main`, run it. Then revert or fix the bad change on `main`, because the next push to `main` deploys the latest code again.
 
 ## Other hosts
 
