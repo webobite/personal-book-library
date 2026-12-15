@@ -14,6 +14,8 @@ A local-first web app for keeping track of the physical books, eBooks and audiob
 - **Search, filter and sort:** search by title, author or ISBN; filter by status, format, genre and favourites; sort by recently added, recently updated, title, author, rating or recently completed.
 - **Notes and quotes:** on every book, with an optional page or time, plus a Notes page that searches across all books.
 - **Backup and restore:** export everything to a JSON file (cover images included); restore with a validated preview, then merge or replace.
+- **Import from Goodreads or StoryGraph:** bring in a library export CSV (titles, authors, ISBNs, ratings, shelves, finish dates) with a preview; books you already have are skipped.
+- **Yearly reading goal:** set a number of books in Settings and the dashboard shows how far along you are and whether you're on pace.
 - **Bengaluru Libraries (prototype):** a map of libraries in Bengaluru with search and area and type filters, and a page per library with its sources, a list of what no source gave, and personal notes kept in this browser. Real, cited data only. See [Bengaluru library data](docs/bengaluru-libraries.md).
 - **Online mode (optional):** sign in with an emailed code to sync your library across devices; curate recommendation lists and share them by link; recommend books to the community; see who's online, offline or disabled; message other readers and send them books. Off unless the site is connected to a Supabase project. See [Online mode](docs/online-mode.md).
 - **Settings:** light, dark or system theme, default shelf view, storage use, and clearing all data.

@@ -15,10 +15,18 @@ import {
   type ImportMode,
   type StorageInfo,
 } from '@/data/backup';
+import { clock, newId } from '@/data/clock';
 import { errorMessage } from '@/data/errors';
 import { getSettings } from '@/data/settings';
 import { BACKUP_MAX_BYTES, backupFileName, parseBackup, planMerge, summariseBackup, type BackupFile } from '@/domain/backup';
 import { formatTimestamp, todayLocal } from '@/domain/dates';
+import {
+  IMPORT_SOURCE_LABEL,
+  planReadingImport,
+  READING_CSV_MAX_BYTES,
+  type ImportSkipReason,
+  type ReadingImportPlan,
+} from '@/domain/reading-import';
 import { useAllBooks } from '@/hooks/use-books';
 import { useSettings } from '@/hooks/use-settings';
 import { downloadText, formatBytes } from '@/lib/download';
@@ -269,6 +277,128 @@ function ImportCard() {
   );
 }
 
+const SKIP_LABEL: Record<ImportSkipReason, string> = {
+  'already-here': 'already in your library',
+  'duplicate-in-file': 'listed twice in the file',
+  'missing-title-or-author': 'no title or author',
+};
+
+/** Brings a Goodreads or StoryGraph library in, without notes or covers. */
+function ReadingAppImportCard() {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const books = useAllBooks();
+  const [pending, setPending] = useState<{ fileName: string; plan: ReadingImportPlan }>();
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+
+  const reset = () => {
+    setPending(undefined);
+    setError(undefined);
+    if (inputRef.current) inputRef.current.value = '';
+  };
+
+  const onFile = async (file: File | undefined) => {
+    setError(undefined);
+    setPending(undefined);
+    if (!file || !books) return;
+    if (file.size > READING_CSV_MAX_BYTES) {
+      setError(`That file is ${formatBytes(file.size)}, which is larger than a reading app export should be.`);
+      return;
+    }
+    const result = planReadingImport(await file.text(), books, clock.now(), newId);
+    if (!result.ok) setError(result.error);
+    else setPending({ fileName: file.name, plan: result.plan });
+  };
+
+  const apply = async () => {
+    if (!pending) return;
+    setBusy(true);
+    try {
+      const result = await importBackup(pending.plan.backup, 'merge');
+      const skipped = pending.plan.skipped.length + result.skipped.length;
+      toast.success(
+        `Added ${plural(result.added, 'book')} from ${IMPORT_SOURCE_LABEL[pending.plan.source]}${skipped ? `, skipped ${skipped}` : ''}`,
+      );
+      reset();
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toAdd = pending?.plan.backup.data.books.length ?? 0;
+  const skipped = pending?.plan.skipped ?? [];
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Import from Goodreads or StoryGraph</CardTitle>
+        <CardDescription>
+          Choose the CSV file from your Goodreads or StoryGraph library export. Titles, authors, ISBNs, ratings, shelves and
+          finish dates come across. Books you already have are skipped.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-4">
+        <div>
+          <input
+            ref={inputRef}
+            id="reading-app-file"
+            type="file"
+            accept="text/csv,.csv"
+            className="sr-only"
+            aria-label="Reading app export file"
+            onChange={(e) => void onFile(e.target.files?.[0])}
+          />
+          <Button variant="outline" disabled={!books} onClick={() => inputRef.current?.click()}>
+            <FileUp aria-hidden />
+            Choose CSV file
+          </Button>
+        </div>
+
+        {error && (
+          <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+            {error}
+          </p>
+        )}
+
+        {pending && (
+          <section aria-label="Reading app import preview" className="grid gap-3 rounded-lg border bg-muted/40 p-4 text-sm">
+            <p className="font-medium">
+              {pending.fileName} ({IMPORT_SOURCE_LABEL[pending.plan.source]})
+            </p>
+            <p>
+              Adds <strong>{plural(toAdd, 'new book')}</strong>
+              {skipped.length > 0 ? `. ${plural(skipped.length, 'row')} will be skipped.` : '.'}
+            </p>
+            {skipped.length > 0 && (
+              <details className="text-muted-foreground">
+                <summary className="cursor-pointer">Show skipped rows</summary>
+                <ul className="mt-2 list-disc pl-5">
+                  {skipped.slice(0, 50).map((s, i) => (
+                    <li key={i}>
+                      {s.title} ({SKIP_LABEL[s.reason]})
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            <div className="flex gap-2">
+              <Button disabled={busy || toAdd === 0} onClick={() => void apply()}>
+                <Upload aria-hidden />
+                Add {plural(toAdd, 'book')}
+              </Button>
+              <Button variant="ghost" onClick={reset}>
+                Cancel
+              </Button>
+            </div>
+          </section>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 function StorageCard() {
   const books = useAllBooks();
   const [info, setInfo] = useState<StorageInfo>();
@@ -376,6 +506,7 @@ export function DataSection() {
     <>
       <ExportCard />
       <ImportCard />
+      <ReadingAppImportCard />
       <StorageCard />
       <DangerCard />
     </>
