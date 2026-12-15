@@ -24,6 +24,7 @@ import { distanceKm, formatDistance, openState, type OpenState } from '@/domain/
 import { useLibraryDataset } from '@/hooks/use-library-dataset';
 import { LibraryMap } from './library-map';
 import { READERS_URL } from '@/lib/readers';
+import { webLink } from '@/lib/safe-url';
 
 type Place = { lat: number; lng: number };
 
@@ -140,7 +141,7 @@ function AboutData({ data }: { data: LibraryDataset }) {
       <ul className="mt-3 list-disc space-y-1 pl-5">
         {data.sources.map((s) => (
           <li key={s.url}>
-            <a href={s.url} target="_blank" rel="noreferrer noopener" className="underline underline-offset-2">
+            <a href={webLink(s.url)} target="_blank" rel="noreferrer noopener" className="underline underline-offset-2">
               {s.label}
             </a>
           </li>

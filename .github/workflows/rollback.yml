@@ -1,0 +1,86 @@
+name: Roll back the live site
+
+# Run by hand from the Actions tab when a deploy breaks the live site. Give it a commit from main
+# that worked (its full or short SHA). It builds that commit and publishes it to GitHub Pages,
+# without changing main. The next push to main deploys the latest code again, so revert or fix the
+# bad change on main before that.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Commit on main to put back live (full or short SHA)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the chosen commit
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://yqybbieguhowytkxodft.supabase.co' }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY || 'sb_publishable_YbQMmpdlVPoixc8usfpFbg_aymOTTcr' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the commit is on main
+        id: target
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          if ! [[ "$COMMIT" =~ ^[0-9a-fA-F]{7,40}$ ]]; then
+            echo "::error::That is not a commit SHA. Copy one from the commit list on main."
+            exit 1
+          fi
+          sha=$(git rev-parse --verify --quiet "${COMMIT}^{commit}") || { echo "::error::No commit $COMMIT in this repository."; exit 1; }
+          if ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::Commit $sha is not on main. Only commits that were merged to main can go live."
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Rolling back to $sha: $(git log -1 --format=%s "$sha")"
+      - name: Switch to that commit
+        env:
+          SHA: ${{ steps.target.outputs.sha }}
+        run: git checkout --quiet "$SHA"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Refuse a secret Supabase key
+        # Older commits may not have the check script, so it is inlined here.
+        run: |
+          case "${VITE_SUPABASE_ANON_KEY}" in
+            sb_secret_*) echo "::error::Refusing to publish a Supabase secret key."; exit 1 ;;
+          esac
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        with:
+          path: dist
+
+  deploy:
+    name: Publish it to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
