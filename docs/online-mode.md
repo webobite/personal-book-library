@@ -26,7 +26,8 @@ These steps are for the site owner. Everything here uses Supabase's free plan.
    It creates every table, the security rules, and the private `covers` storage bucket.
 2. Do the same, in order, for `20261214000100_library_comments.sql` and `20261214000200_library_comments_accounts.sql`
    (comments on the Bengaluru library pages), then `20261214000300_readers_shelf.sql` (the shelf link that
-   [Readers of Bengaluru](https://readers-of-bengaluru.vercel.app/) reads).
+   [Readers of Bengaluru](https://readers-of-bengaluru.vercel.app/) reads), then
+   `20261216000000_security_hardening.sql` (only real library ids for comments).
 3. Each should finish with "Success. No rows returned". Run each only once.
 
 ### 3. Set up sign-in

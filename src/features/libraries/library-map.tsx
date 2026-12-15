@@ -2,13 +2,10 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useEffect, useRef } from 'react';
 import { hasLocation, type Library } from '@/domain/libraries';
+import { escapeHtml } from '@/lib/safe-url';
 
 /** Roughly the centre of Bengaluru, used before any library is pinned. */
 const BENGALURU_CENTER: L.LatLngTuple = [12.9716, 77.5946];
-
-function escapeHtml(text: string) {
-  return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-}
 
 function cssColour(name: string, fallback: string) {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -72,7 +69,7 @@ export function LibraryMap({
         .bindPopup(
           `<strong>${escapeHtml(lib.name)}</strong>${lib.area ? `<br>${escapeHtml(lib.area)}` : ''}<br><a href="#/libraries/${encodeURIComponent(lib.id)}">Open library page</a>`,
         )
-        .bindTooltip(lib.name)
+        .bindTooltip(escapeHtml(lib.name)) // Leaflet treats a string as HTML
         .addTo(layer);
     }
     const [only] = pinned;

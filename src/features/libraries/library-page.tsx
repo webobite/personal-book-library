@@ -14,6 +14,7 @@ import { hasLocation, LIBRARY_TYPE_LABELS, type Library } from '@/domain/librari
 import { openState } from '@/domain/opening-hours';
 import { useLibraryDataset } from '@/hooks/use-library-dataset';
 import { READERS_LIBRARIES, READERS_URL } from '@/lib/readers';
+import { webLink } from '@/lib/safe-url';
 import { LibraryDiscussion } from './discussion/library-discussion';
 import { LibraryMap } from './library-map';
 
@@ -173,7 +174,7 @@ function LibraryDetails({ lib }: { lib: Library }) {
               label="Website"
               value={
                 lib.website ? (
-                  <a href={lib.website} target="_blank" rel="noreferrer noopener" className="underline underline-offset-2">
+                  <a href={webLink(lib.website)} target="_blank" rel="noreferrer noopener" className="underline underline-offset-2">
                     {lib.website.replace(/^https?:\/\//, '')}
                   </a>
                 ) : null
@@ -207,7 +208,7 @@ function LibraryDetails({ lib }: { lib: Library }) {
             <ul className="list-disc space-y-1 pl-5 text-sm">
               {lib.sources.map((s) => (
                 <li key={s.url}>
-                  <a href={s.url} target="_blank" rel="noreferrer noopener" className="underline underline-offset-2">
+                  <a href={webLink(s.url)} target="_blank" rel="noreferrer noopener" className="underline underline-offset-2">
                     {s.label}
                   </a>
                 </li>

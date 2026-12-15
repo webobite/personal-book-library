@@ -295,6 +295,8 @@ set role authenticated;
 insert into public.library_comments (library_id, display_name, body) values ('lib-1', 'Alice', 'Quiet on Sundays');
 select tests.fails($$insert into public.library_comments (library_id, display_name, body, user_id) values ('lib-1', 'Bob', 'spoof', '00000000-0000-0000-0000-00000000000b')$$,
   'you can''t post a comment as someone else');
+select tests.fails($$insert into public.library_comments (library_id, display_name, body) values ('<img src=x>', 'Alice', 'hi')$$,
+  'a comment needs a real library id, not markup');
 select tests.ok(tests.affected($$delete from public.library_comments where user_id = '00000000-0000-0000-0000-00000000000b'$$) = 0,
   'you can''t delete someone else''s comment');
 select tests.fails($$update public.library_comments set body = 'edited' where library_id = 'lib-1'$$, 'comments can''t be edited');
