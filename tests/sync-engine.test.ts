@@ -144,8 +144,9 @@ describe('sync between two devices on one account', () => {
 
     await phone.books.delete(book.id);
     await syncOnce(phone, account.device(), ALICE);
-    // The laptop edited it later than the delete, before hearing about the delete.
-    clock += 24 * 3600_000;
+    // The laptop edited it later than the delete, before hearing about the delete. The delete is
+    // stamped with the real time, so the edit must come after both the test clock and today.
+    clock = Math.max(clock, Date.now()) + 24 * 3600_000;
     await laptop.books.update(book.id, { title: 'Edited later', updatedAt: later() });
     await syncOnce(laptop, account.device(), ALICE);
     await syncOnce(phone, account.device(), ALICE);
